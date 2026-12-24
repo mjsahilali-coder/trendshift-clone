@@ -1,0 +1,200 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type { TrendingRepo } from "@/types/trendshift";
+
+export interface AuthUser {
+  username: string;
+  email?: string;
+  avatarUrl: string;
+  provider: "github" | "google" | "email";
+}
+
+interface AppStateContextValue {
+  likedIds: Record<string, boolean>;
+  bookmarkedRepos: Record<string, TrendingRepo>;
+  submittedRepos: TrendingRepo[];
+  toggleLike: (repoId: string) => void;
+  toggleBookmark: (repo: TrendingRepo) => void;
+  addSubmittedRepo: (repo: TrendingRepo) => void;
+  isSearchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  searchMode: "basic" | "ai";
+  setSearchMode: (mode: "basic" | "ai") => void;
+  isSubmitOpen: boolean;
+  setSubmitOpen: (open: boolean) => void;
+  isSignInOpen: boolean;
+  setSignInOpen: (open: boolean) => void;
+  user: AuthUser | null;
+  signIn: (user: AuthUser) => void;
+  signOut: () => void;
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+  repoModalId: string | null;
+  openRepoModal: (id: string) => void;
+  closeRepoModal: () => void;
+}
+
+const AppStateContext = createContext<AppStateContextValue | null>(null);
+
+export function AppStateProvider({ children }: { children: React.ReactNode }) {
+  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
+  const [bookmarkedRepos, setBookmarkedRepos] = useState<Record<string, TrendingRepo>>({});
+  const [submittedRepos, setSubmittedRepos] = useState<TrendingRepo[]>([]);
+  const [isSearchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchMode, setSearchMode] = useState<"basic" | "ai">("basic");
+  const [isSubmitOpen, setSubmitOpen] = useState(false);
+  const [isSignInOpen, setSignInOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [repoModalId, setRepoModalId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedLikes = localStorage.getItem("ts_likes");
+      if (savedLikes) setLikedIds(JSON.parse(savedLikes));
+      const savedBookmarks = localStorage.getItem("ts_bookmarks");
+      if (savedBookmarks) setBookmarkedRepos(JSON.parse(savedBookmarks));
+      const savedSubmitted = localStorage.getItem("ts_submitted");
+      if (savedSubmitted) setSubmittedRepos(JSON.parse(savedSubmitted));
+      const savedUser = localStorage.getItem("ts_user");
+      if (savedUser) setUser(JSON.parse(savedUser));
+      const savedTheme = localStorage.getItem("ts_theme");
+      if (savedTheme === "dark") {
+        setTheme("dark");
+        document.documentElement.classList.add("dark");
+      }
+    } catch {
+      // ignore storage access issues
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const toggleLike = (repoId: string) => {
+    setLikedIds((prev) => {
+      const next = { ...prev, [repoId]: !prev[repoId] };
+      try {
+        localStorage.setItem("ts_likes", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleBookmark = (repo: TrendingRepo) => {
+    setBookmarkedRepos((prev) => {
+      const next = { ...prev };
+      if (next[repo.id]) {
+        delete next[repo.id];
+      } else {
+        next[repo.id] = repo;
+      }
+      try {
+        localStorage.setItem("ts_bookmarks", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const addSubmittedRepo = (repo: TrendingRepo) => {
+    setSubmittedRepos((prev) => {
+      const filtered = prev.filter((r) => r.fullName !== repo.fullName);
+      const next = [repo, ...filtered];
+      try {
+        localStorage.setItem("ts_submitted", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const signIn = (nextUser: AuthUser) => {
+    setUser(nextUser);
+    try {
+      localStorage.setItem("ts_user", JSON.stringify(nextUser));
+    } catch {}
+  };
+
+  const signOut = () => {
+    setUser(null);
+    try {
+      localStorage.removeItem("ts_user");
+    } catch {}
+  };
+
+  const openRepoModal = useCallback((id: string) => {
+    setSearchOpen(false);
+    setSubmitOpen(false);
+    setSignInOpen(false);
+    setRepoModalId(id);
+  }, []);
+
+  const closeRepoModal = useCallback(() => {
+    setRepoModalId(null);
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      if (next === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      try {
+        localStorage.setItem("ts_theme", next);
+      } catch {}
+      return next;
+    });
+  };
+
+  return (
+    <AppStateContext.Provider
+      value={{
+        likedIds,
+        bookmarkedRepos,
+        submittedRepos,
+        toggleLike,
+        toggleBookmark,
+        addSubmittedRepo,
+        isSearchOpen,
+        setSearchOpen,
+        searchQuery,
+        setSearchQuery,
+        searchMode,
+        setSearchMode,
+        isSubmitOpen,
+        setSubmitOpen,
+        isSignInOpen,
+        setSignInOpen,
+        user,
+        signIn,
+        signOut,
+        theme,
+        toggleTheme,
+        repoModalId,
+        openRepoModal,
+        closeRepoModal,
+      }}
+    >
+      {children}
+    </AppStateContext.Provider>
+  );
+}
+
+export function useAppState() {
+  const ctx = useContext(AppStateContext);
+  if (!ctx) {
+    throw new Error("useAppState must be used inside AppStateProvider");
+  }
+  return ctx;
+}

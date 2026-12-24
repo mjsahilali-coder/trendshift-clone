@@ -1,0 +1,193 @@
+import React, { useState } from "react";
+import { Link } from "@/components/AppLink";
+import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { createInitialsAvatarUrl } from "@/lib/avatar";
+import { useAppState } from "./AppStateProvider";
+
+function GoogleLogo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.86c2.26-2.09 3.56-5.17 3.56-8.87z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29a7.2 7.2 0 0 1 0-4.58V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"
+      />
+    </svg>
+  );
+}
+
+export function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const { signIn } = useAppState();
+  const navigate = useNavigate();
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const value = email.trim();
+    if (!value) return;
+    setSubmitting(true);
+    const username = value.split("@")[0]?.trim() || "you";
+    signIn({
+      username,
+      email: value,
+      avatarUrl: createInitialsAvatarUrl(username),
+      provider: "email",
+    });
+    navigate("/", { replace: true });
+  }
+
+  function handleGoogle() {
+    setSubmitting(true);
+    signIn({
+      username: "demo",
+      email: "demo@example.com",
+      avatarUrl: createInitialsAvatarUrl("Demo User"),
+      provider: "google",
+    });
+    navigate("/", { replace: true });
+  }
+
+  return (
+    <div className="bg-field flex min-h-screen flex-col">
+      <div className="flex flex-1 justify-center px-4 pt-[12vh]">
+        <div className="w-full max-w-sm">
+          <div className="mb-2 w-36">
+            <Link href="/" aria-label="Trendshift home">
+              <img
+                src="/trendshift-logo.svg"
+                alt="Trendshift"
+                width={160}
+                height={64}
+                className="h-auto w-36 dark:invert dark:hue-rotate-180"
+              />
+            </Link>
+          </div>
+          <div className="mb-6">
+            <h1 className="text-display text-balance">
+              Discover trends that matter
+            </h1>
+            <p className="text-muted-foreground mt-2 text-sm">
+              A signal layer for building your own open-source trend analysis
+            </p>
+          </div>
+
+          <div className="bg-card text-card-foreground ring-ring/5 rounded-xl border shadow-none ring-8">
+            <div className="p-8">
+              <form onSubmit={handleSubmit}>
+                <div className="grid gap-6">
+                  <div className="grid gap-2">
+                    <label
+                      className="mb-1.5 text-sm leading-none font-medium"
+                      htmlFor="email"
+                    >
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      placeholder="Your email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none file:border-0 file:bg-transparent file:text-sm file:font-medium md:text-sm"
+                    />
+                  </div>
+                  <button
+                    data-slot="button"
+                    type="submit"
+                    disabled={submitting}
+                    className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50"
+                  >
+                    {submitting && <Loader2 className="size-4 animate-spin" />}
+                    <span>{submitting ? "Signing in..." : "Continue with email"}</span>
+                  </button>
+                </div>
+
+                <div className="my-3.5 flex items-center gap-3">
+                  <div
+                    role="none"
+                    className="bg-border h-[1px] w-full flex-1"
+                  />
+                  <span className="text-muted-foreground text-xs">or</span>
+                  <div
+                    role="none"
+                    className="bg-border h-[1px] w-full flex-1"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGoogle}
+                  disabled={submitting}
+                  className="border-border bg-background hover:bg-accent hover:text-accent-foreground focus-ring inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <GoogleLogo />
+                  <span>{submitting ? "Signing in..." : "Continue with Google"}</span>
+                </button>
+
+                <p className="text-muted-foreground mt-6 text-xs">
+                  By continuing, you agree to our{" "}
+                  <Link
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground hover:text-primary underline underline-offset-2 transition-colors"
+                    href="/tos"
+                  >
+                    Terms and Conditions
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground hover:text-primary underline underline-offset-2 transition-colors"
+                    href="/privacy-policy"
+                  >
+                    Privacy Policy
+                  </Link>
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer className="text-muted-foreground flex flex-col-reverse items-center gap-3 px-6 py-6 sm:flex-row sm:justify-between sm:gap-4">
+        <p className="flex items-center gap-1.5 text-xs">
+          <span>© 2026 Trendshift</span>
+          <span aria-hidden="true">·</span>
+          <span>Built by Julian Li</span>
+          <span aria-hidden="true">❤️</span>
+        </p>
+        <nav className="flex items-center gap-5 text-sm">
+          <Link
+            className="hover:text-foreground transition-colors"
+            href="/tos"
+          >
+            Terms and conditions
+          </Link>
+          <Link
+            className="hover:text-foreground transition-colors"
+            href="/privacy-policy"
+          >
+            Privacy policy
+          </Link>
+        </nav>
+      </footer>
+    </div>
+  );
+}
