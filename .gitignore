@@ -22,3 +22,5 @@ gh_headers.txt
 gh_repo.json
 
 gh_contrib.json
+backend/certs/
+backend/*.sql

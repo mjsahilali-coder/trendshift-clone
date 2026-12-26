@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { authLogout, toggleUserBookmark, toggleUserLike } from "@/services/api";
 import type { TrendingRepo } from "@/types/trendshift";
 
 export interface AuthUser {
@@ -6,6 +7,7 @@ export interface AuthUser {
   email?: string;
   avatarUrl: string;
   provider: "github" | "google" | "email";
+  token?: string;
 }
 
 interface AppStateContextValue {
@@ -89,6 +91,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+    if (user?.token) {
+      toggleUserLike(user.token, repoId).catch(() => {});
+    }
   };
 
   const toggleBookmark = (repo: TrendingRepo) => {
@@ -104,6 +109,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+    if (user?.token) {
+      toggleUserBookmark(user.token, repo.id).catch(() => {});
+    }
   };
 
   const addSubmittedRepo = (repo: TrendingRepo) => {
@@ -125,6 +133,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = () => {
+    if (user?.token) {
+      authLogout(user.token).catch(() => {});
+    }
     setUser(null);
     try {
       localStorage.removeItem("ts_user");

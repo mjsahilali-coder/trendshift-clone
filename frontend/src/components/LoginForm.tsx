@@ -3,6 +3,7 @@ import { Link } from "@/components/AppLink";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { createInitialsAvatarUrl } from "@/lib/avatar";
+import { authLogin, authRegister } from "@/services/api";
 import { useAppState } from "./AppStateProvider";
 
 function GoogleLogo() {
@@ -29,35 +30,52 @@ function GoogleLogo() {
 }
 
 export function LoginForm() {
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const { signIn } = useAppState();
   const navigate = useNavigate();
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const value = email.trim();
-    if (!value) return;
+    setError(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail) return;
     setSubmitting(true);
-    const username = value.split("@")[0]?.trim() || "you";
-    signIn({
-      username,
-      email: value,
-      avatarUrl: createInitialsAvatarUrl(username),
-      provider: "email",
-    });
-    navigate("/", { replace: true });
+    try {
+      const res =
+        authMode === "register"
+          ? await authRegister({
+              name: name.trim() || cleanEmail.split("@")[0] || "User",
+              email: cleanEmail,
+              password,
+              password_confirmation: passwordConfirm,
+            })
+          : await authLogin({ email: cleanEmail, password });
+
+      signIn({
+        username: res.user.name,
+        email: res.user.email,
+        avatarUrl: createInitialsAvatarUrl(res.user.name),
+        provider: "email",
+        token: res.token,
+      });
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Authentication failed");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleGoogle() {
-    setSubmitting(true);
-    signIn({
-      username: "demo",
-      email: "demo@example.com",
-      avatarUrl: createInitialsAvatarUrl("Demo User"),
-      provider: "google",
-    });
-    navigate("/", { replace: true });
+    setError(
+      "Google OAuth is not configured on this server. Please sign in or sign up with email and password."
+    );
   }
 
   return (
@@ -86,11 +104,62 @@ export function LoginForm() {
 
           <div className="bg-card text-card-foreground ring-ring/5 rounded-xl border shadow-none ring-8">
             <div className="p-8">
+              <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("login");
+                    setError(null);
+                  }}
+                  className={`rounded-md py-1.5 font-medium transition-colors ${
+                    authMode === "login"
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("register");
+                    setError(null);
+                  }}
+                  className={`rounded-md py-1.5 font-medium transition-colors ${
+                    authMode === "register"
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Sign up
+                </button>
+              </div>
               <form onSubmit={handleSubmit}>
-                <div className="grid gap-6">
-                  <div className="grid gap-2">
+                <div className="grid gap-4">
+                  {authMode === "register" && (
+                    <div className="grid gap-1.5">
+                      <label
+                        className="text-sm leading-none font-medium"
+                        htmlFor="name"
+                      >
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        required
+                        autoComplete="name"
+                        placeholder="Your full name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none md:text-sm"
+                      />
+                    </div>
+                  )}
+                  <div className="grid gap-1.5">
                     <label
-                      className="mb-1.5 text-sm leading-none font-medium"
+                      className="text-sm leading-none font-medium"
                       htmlFor="email"
                     >
                       Email
@@ -107,6 +176,55 @@ export function LoginForm() {
                       className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none file:border-0 file:bg-transparent file:text-sm file:font-medium md:text-sm"
                     />
                   </div>
+                  <div className="grid gap-1.5">
+                    <label
+                      className="text-sm leading-none font-medium"
+                      htmlFor="password"
+                    >
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      id="password"
+                      name="password"
+                      required
+                      minLength={8}
+                      autoComplete={
+                        authMode === "register" ? "new-password" : "current-password"
+                      }
+                      placeholder="Minimum 8 characters"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none md:text-sm"
+                    />
+                  </div>
+                  {authMode === "register" && (
+                    <div className="grid gap-1.5">
+                      <label
+                        className="text-sm leading-none font-medium"
+                        htmlFor="password_confirmation"
+                      >
+                        Confirm password
+                      </label>
+                      <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        required
+                        minLength={8}
+                        autoComplete="new-password"
+                        placeholder="Repeat password"
+                        value={passwordConfirm}
+                        onChange={(e) => setPasswordConfirm(e.target.value)}
+                        className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none md:text-sm"
+                      />
+                    </div>
+                  )}
+                  {error && (
+                    <p className="text-xs text-red-500" role="alert">
+                      {error}
+                    </p>
+                  )}
                   <button
                     data-slot="button"
                     type="submit"
@@ -114,7 +232,15 @@ export function LoginForm() {
                     className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50"
                   >
                     {submitting && <Loader2 className="size-4 animate-spin" />}
-                    <span>{submitting ? "Signing in..." : "Continue with email"}</span>
+                    <span>
+                      {submitting
+                        ? authMode === "register"
+                          ? "Creating account..."
+                          : "Signing in..."
+                        : authMode === "register"
+                          ? "Create account"
+                          : "Sign in with email"}
+                    </span>
                   </button>
                 </div>
 

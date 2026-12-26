@@ -3,7 +3,7 @@ import { Search, Star, X, Plus, Loader2, ExternalLink, CheckCircle2, Github, Mai
 import { useAppState } from "./AppStateProvider";
 import type { TrendingRepo } from "@/types/trendshift";
 import { createInitialsAvatarUrl } from "@/lib/avatar";
-import { searchRepositories, submitRepository } from "@/services/api";
+import { authLogin, authRegister, searchRepositories, submitRepository } from "@/services/api";
 import { lookupGithubUser } from "@/services/github";
 
 export function SearchModal() {
@@ -247,9 +247,13 @@ export function SubmitRepoModal() {
 
 export function SignInModal() {
   const { isSignInOpen, setSignInOpen, signIn } = useAppState();
-  const [mode, setMode] = useState<"github" | "email">("github");
+  const [mode, setMode] = useState<"github" | "email">("email");
+  const [emailAction, setEmailAction] = useState<"login" | "register">("register");
   const [username, setUsername] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -282,16 +286,29 @@ export function SignInModal() {
       } else {
         const cleanEmail = email.trim();
         if (!cleanEmail.includes("@")) throw new Error("Please enter a valid email address.");
-        const namePart = cleanEmail.split("@")[0];
+        const res =
+          emailAction === "register"
+            ? await authRegister({
+                name: name.trim() || cleanEmail.split("@")[0],
+                email: cleanEmail,
+                password,
+                password_confirmation: passwordConfirm,
+              })
+            : await authLogin({ email: cleanEmail, password });
+
         signIn({
-          username: namePart,
-          email: cleanEmail,
-          avatarUrl: createInitialsAvatarUrl(namePart),
+          username: res.user.name,
+          email: res.user.email,
+          avatarUrl: createInitialsAvatarUrl(res.user.name),
           provider: "email",
+          token: res.token,
         });
       }
       setUsername("");
+      setName("");
       setEmail("");
+      setPassword("");
+      setPasswordConfirm("");
       setSignInOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");
@@ -375,19 +392,95 @@ export function SignInModal() {
               />
             </div>
           ) : (
-            <div>
-              <label className="mb-1 block text-xs font-medium text-foreground">
-                Email address
-              </label>
-              <input
-                autoFocus
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-                required
-              />
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-1 rounded-md bg-resting p-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmailAction("register");
+                    setError(null);
+                  }}
+                  className={`rounded py-1 font-medium transition-colors ${
+                    emailAction === "register"
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Sign up
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmailAction("login");
+                    setError(null);
+                  }}
+                  className={`rounded py-1 font-medium transition-colors ${
+                    emailAction === "login"
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Sign in
+                </button>
+              </div>
+              {emailAction === "register" && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground">
+                    Name
+                  </label>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                    required
+                  />
+                </div>
+              )}
+              <div>
+                <label className="mb-1 block text-xs font-medium text-foreground">
+                  Email address
+                </label>
+                <input
+                  autoFocus
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                  required
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-foreground">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                  required
+                />
+              </div>
+              {emailAction === "register" && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground">
+                    Confirm password
+                  </label>
+                  <input
+                    type="password"
+                    minLength={8}
+                    value={passwordConfirm}
+                    onChange={(e) => setPasswordConfirm(e.target.value)}
+                    placeholder="Repeat password"
+                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                    required
+                  />
+                </div>
+              )}
             </div>
           )}
 
