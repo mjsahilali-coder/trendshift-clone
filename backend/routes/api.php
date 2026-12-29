@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DeveloperController;
 use App\Http\Controllers\Api\GithubTrendingController;
@@ -40,6 +41,7 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/github-trending-repositories', [GithubTrendingController::class, 'index']);
 
     Route::get('/stats/languages', [StatsController::class, 'languages']);
+    Route::post('/assistant', [AssistantController::class, 'chat']);
 });
 
 Route::middleware('throttle:10,1')->group(function () {

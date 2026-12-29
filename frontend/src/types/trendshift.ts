@@ -185,3 +185,16 @@ export interface LanguageStat {
   yearlyStars: number[];
   yearlyForks: number[];
 }
+
+export interface AssistantItem {
+  type: "repo" | "topic" | "developer" | "link";
+  title: string;
+  subtitle?: string;
+  href: string;
+}
+
+export interface AssistantResponse {
+  reply: string;
+  items: AssistantItem[];
+  suggestions: string[];
+}

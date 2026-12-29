@@ -1,4 +1,5 @@
 import type {
+  AssistantResponse,
   GithubTrendingRepo,
   LanguageStat,
   LiveMentionCard,
@@ -302,4 +303,17 @@ export async function toggleUserBookmark(
       cache: "no-store",
     }
   );
+}
+
+export async function askAssistant(
+  message: string,
+  currentPath?: string,
+  signal?: AbortSignal
+): Promise<AssistantResponse> {
+  return apiRequest<AssistantResponse>("/assistant", {
+    method: "POST",
+    body: JSON.stringify({ message, currentPath }),
+    signal,
+    cache: "no-store",
+  });
 }

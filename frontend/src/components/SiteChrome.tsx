@@ -28,6 +28,7 @@ import { createInitialsAvatarUrl } from "@/lib/avatar";
 import { useAppState } from "./AppStateProvider";
 import { SearchModal, SignInModal, SubmitRepoModal } from "./Modals";
 import { RepoModalHost } from "./RepoModal";
+import { AiAssistant } from "./AiAssistant";
 
 const SPONSORS = [
   {
@@ -1076,6 +1077,7 @@ export function SiteChrome({
       <SubmitRepoModal />
       <SignInModal />
       <RepoModalHost />
+      <AiAssistant />
     </div>
   );
 }
