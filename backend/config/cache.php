@@ -15,7 +15,8 @@ return [
     |
     */
 
-    'default' => env('CACHE_STORE', 'database'),
+    // Local file store avoids a database round-trip on every request (rate limiter included).
+    'default' => env('CACHE_STORE_OVERRIDE', 'file'),
 
     /*
     |--------------------------------------------------------------------------

@@ -49,13 +49,58 @@ class TrendshiftService
     }
 
     // ---------------------------------------------------------------------
-    // Cache (in-memory + MySQL api_cache_entries)
+    // Cache (in-memory + local file L1 + MySQL api_cache_entries L2)
     // ---------------------------------------------------------------------
+
+    private function cacheReadLocal(string $key, bool $requireFresh): mixed
+    {
+        $path = storage_path('framework/cache/ts-l1-'.sha1($key).'.json');
+        if (! is_file($path)) {
+            return null;
+        }
+        $raw = @file_get_contents($path);
+        if ($raw === false || $raw === '') {
+            return null;
+        }
+        $decoded = json_decode($raw, true);
+        if (! is_array($decoded) || ! array_key_exists('p', $decoded)) {
+            return null;
+        }
+        if ($requireFresh && ! empty($decoded['e']) && (int) $decoded['e'] <= (int) floor(microtime(true) * 1000)) {
+            return null;
+        }
+
+        return $decoded['p'];
+    }
+
+    private function cacheWriteLocal(string $key, mixed $data, ?int $expiresAtMs): void
+    {
+        try {
+            $path = storage_path('framework/cache/ts-l1-'.sha1($key).'.json');
+            $dir = dirname($path);
+            if (! is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            $encoded = json_encode(
+                ['e' => $expiresAtMs, 'p' => $data],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+            if ($encoded !== false) {
+                @file_put_contents($path, $encoded, LOCK_EX);
+            }
+        } catch (Throwable) {
+            // Local cache is best-effort.
+        }
+    }
 
     private function cacheGet(string $key): mixed
     {
         if (array_key_exists($key, $this->memory)) {
             return $this->memory[$key];
+        }
+        $local = $this->cacheReadLocal($key, true);
+        if ($local !== null) {
+            return $this->memory[$key] = $local;
         }
         try {
             $entry = ApiCacheEntry::query()
@@ -65,6 +110,8 @@ class TrendshiftService
             if ($entry) {
                 $payload = $this->decodePayload($entry->payload);
                 $this->memory[$key] = $payload;
+                $expiresAtMs = $entry->expires_at ? ((int) $entry->expires_at->getTimestamp()) * 1000 : null;
+                $this->cacheWriteLocal($key, $payload, $expiresAtMs);
 
                 return $payload;
             }
@@ -77,11 +124,20 @@ class TrendshiftService
 
     private function cacheGetStale(string $key): mixed
     {
+        if (array_key_exists($key, $this->memory)) {
+            return $this->memory[$key];
+        }
+        $local = $this->cacheReadLocal($key, false);
+        if ($local !== null) {
+            return $this->memory[$key] = $local;
+        }
         try {
             $entry = ApiCacheEntry::query()->find($key);
             if ($entry) {
                 $payload = $this->decodePayload($entry->payload);
                 $this->memory[$key] = $payload;
+                $expiresAtMs = $entry->expires_at ? ((int) $entry->expires_at->getTimestamp()) * 1000 : null;
+                $this->cacheWriteLocal($key, $payload, $expiresAtMs);
 
                 return $payload;
             }
@@ -106,6 +162,7 @@ class TrendshiftService
     private function cacheSet(string $key, mixed $data, int $ttlMs = 3600000): mixed
     {
         $this->memory[$key] = $data;
+        $this->cacheWriteLocal($key, $data, (int) floor(microtime(true) * 1000) + $ttlMs);
         try {
             ApiCacheEntry::query()->updateOrCreate(
                 ['key' => $key],
@@ -680,7 +737,7 @@ class TrendshiftService
             if (! is_array($baseData)) {
                 $stale = $this->cacheGetStale($cacheKey);
                 if (is_array($stale) && ! empty($stale['repositories'])) {
-                    $baseData = $stale;
+                    $baseData = $this->cacheSet($cacheKey, $stale, 600000);
                 }
             }
         }
@@ -775,7 +832,7 @@ class TrendshiftService
 
         $stale = $this->cacheGetStale('topics:all');
         if (is_array($stale) && count($stale) > 0) {
-            return $stale;
+            return $this->cacheSet('topics:all', $stale, 21600000);
         }
 
         $fallback = [
@@ -888,7 +945,7 @@ class TrendshiftService
 
         $stale = $this->cacheGetStale('signal:posts');
         if (is_array($stale) && count($stale) > 0) {
-            return $stale;
+            return $this->cacheSet('signal:posts', $stale, 21600000);
         }
 
         return $this->cacheSet('signal:posts', [[
@@ -2733,7 +2790,7 @@ class TrendshiftService
         if ($detail === null) {
             $stale = $this->cacheGetStale('repo-detail:'.$key);
             if (is_array($stale)) {
-                return $stale;
+                return $this->cacheSet('repo-detail:'.$key, $stale, 600000);
             }
         }
 
@@ -2952,43 +3009,69 @@ class TrendshiftService
 
     public function syncRepositories(array $repos): void
     {
+        $rows = [];
         foreach ($repos as $repo) {
             if (! is_array($repo) || empty($repo['id'])) {
                 continue;
             }
-            try {
-                $createdAt = ! empty($repo['createdAt']) ? strtotime((string) $repo['createdAt']) : false;
-                Repository::query()->updateOrCreate(
-                    ['id' => (string) $repo['id']],
-                    [
-                        'full_name' => (string) ($repo['fullName'] ?? ''),
-                        'owner' => $repo['owner'] ?? null,
-                        'name' => $repo['name'] ?? null,
-                        'description' => $repo['description'] ?? null,
-                        'language' => $repo['language'] ?? null,
-                        'language_color' => $repo['languageColor'] ?? null,
-                        'stars' => (int) ($repo['stars'] ?? 0),
-                        'forks' => (int) ($repo['forks'] ?? 0),
-                        'stars_formatted' => $repo['starsFormatted'] ?? null,
-                        'forks_formatted' => $repo['forksFormatted'] ?? null,
-                        'gained_label' => $repo['gainedLabel'] ?? null,
-                        'is_new_year' => $repo['isNewYear'] ?? null,
-                        'mentions' => $repo['mentions'] ?? [],
-                        'likes' => (int) ($repo['likes'] ?? 0),
-                        'bookmarks' => (int) ($repo['bookmarks'] ?? 0),
-                        'topics' => $repo['topics'] ?? [],
-                        'github_url' => $repo['githubUrl'] ?? null,
-                        'avatar_url' => $repo['avatarUrl'] ?? null,
-                        'homepage' => $repo['homepage'] ?? null,
-                        'license' => $repo['license'] ?? null,
-                        'license_spdx' => $repo['licenseSpdx'] ?? null,
-                        'default_branch' => $repo['defaultBranch'] ?? null,
-                        'github_created_at' => $createdAt !== false ? Carbon::createFromTimestampUTC($createdAt) : null,
-                    ]
-                );
-            } catch (Throwable $e) {
-                Log::warning('Repository persistence failed: '.$e->getMessage());
+            $createdAt = ! empty($repo['createdAt']) ? strtotime((string) $repo['createdAt']) : false;
+            $rows[] = [
+                'id' => (string) $repo['id'],
+                'full_name' => (string) ($repo['fullName'] ?? ''),
+                'owner' => $repo['owner'] ?? null,
+                'name' => $repo['name'] ?? null,
+                'description' => $repo['description'] ?? null,
+                'language' => $repo['language'] ?? null,
+                'language_color' => $repo['languageColor'] ?? null,
+                'stars' => (int) ($repo['stars'] ?? 0),
+                'forks' => (int) ($repo['forks'] ?? 0),
+                'stars_formatted' => $repo['starsFormatted'] ?? null,
+                'forks_formatted' => $repo['forksFormatted'] ?? null,
+                'gained_label' => $repo['gainedLabel'] ?? null,
+                'is_new_year' => isset($repo['isNewYear']) ? (int) $repo['isNewYear'] : null,
+                'mentions' => json_encode($repo['mentions'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'likes' => (int) ($repo['likes'] ?? 0),
+                'bookmarks' => (int) ($repo['bookmarks'] ?? 0),
+                'topics' => json_encode($repo['topics'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'github_url' => $repo['githubUrl'] ?? null,
+                'avatar_url' => $repo['avatarUrl'] ?? null,
+                'homepage' => $repo['homepage'] ?? null,
+                'license' => $repo['license'] ?? null,
+                'license_spdx' => $repo['licenseSpdx'] ?? null,
+                'default_branch' => $repo['defaultBranch'] ?? null,
+                'github_created_at' => $createdAt !== false ? Carbon::createFromTimestampUTC($createdAt)->toDateTimeString() : null,
+            ];
+        }
+        if ($rows === []) {
+            return;
+        }
+
+        $fingerprint = sha1((string) json_encode($rows));
+        $marker = storage_path('framework/cache/ts-sync-'.$fingerprint);
+        if (is_file($marker) && (time() - (int) @filemtime($marker)) < 21600) {
+            return;
+        }
+
+        try {
+            Repository::query()->upsert(
+                $rows,
+                ['id'],
+                [
+                    'full_name', 'owner', 'name', 'description', 'language', 'language_color',
+                    'stars', 'forks', 'stars_formatted', 'forks_formatted', 'gained_label',
+                    'is_new_year', 'mentions', 'likes', 'bookmarks', 'topics', 'github_url',
+                    'avatar_url', 'homepage', 'license', 'license_spdx', 'default_branch',
+                    'github_created_at',
+                ]
+            );
+            @touch($marker);
+            foreach (glob(storage_path('framework/cache/ts-sync-*')) ?: [] as $old) {
+                if ($old !== $marker && (time() - (int) @filemtime($old)) > 86400) {
+                    @unlink($old);
+                }
             }
+        } catch (Throwable $e) {
+            Log::warning('Repository persistence failed: '.$e->getMessage());
         }
     }
 
