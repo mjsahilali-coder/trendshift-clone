@@ -267,6 +267,16 @@ export async function authLogin(payload: {
   });
 }
 
+export async function authGoogle(payload: {
+  access_token: string;
+}): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>("/auth/google", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+}
+
 export async function authLogout(token: string): Promise<void> {
   await apiRequest<{ message: string }>("/auth/logout", {
     method: "POST",

@@ -26,7 +26,11 @@ class User extends Authenticatable
         ];
     }
 
-    public function tokens(): HasMany
+    /**
+     * Custom API tokens relation. Named apiTokens() so it does not clash with
+     * Sanctum's HasApiTokens::tokens() relation used by createToken().
+     */
+    public function apiTokens(): HasMany
     {
         return $this->hasMany(ApiToken::class);
     }
