@@ -80,7 +80,7 @@ class AuthController extends Controller
         if ($clientId === '') {
             return response()->json([
                 'message' => 'Google sign-in is not configured on this server. Please sign in or sign up with email and password.',
-            ], 503);
+            ], 422);
         }
 
         try {
