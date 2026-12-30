@@ -103,7 +103,7 @@ class TrendshiftService
         return is_array($payload) ? $payload : null;
     }
 
-    private function cacheSet(string $key, mixed $data, int $ttlMs = 120000): mixed
+    private function cacheSet(string $key, mixed $data, int $ttlMs = 3600000): mixed
     {
         $this->memory[$key] = $data;
         try {
@@ -672,7 +672,7 @@ class TrendshiftService
                         'sponsors' => $parsed['sponsors'],
                         'repositories' => $parsed['repos'],
                         'languages' => $languages,
-                    ], 30000);
+                    ], 21600000);
                 }
             } catch (Throwable) {
                 // Fallback chain below.
@@ -707,7 +707,7 @@ class TrendshiftService
                 'sponsors' => [],
                 'repositories' => $ghRepos,
                 'languages' => $languages,
-            ], 120000);
+            ], 21600000);
         }
 
         $filtered = $baseData['repositories'];
@@ -767,7 +767,7 @@ class TrendshiftService
                 }
             }
             if (count($topics) > 0) {
-                return $this->cacheSet('topics:all', $topics, 300000);
+                return $this->cacheSet('topics:all', $topics, 21600000);
             }
         } catch (Throwable) {
             // Fallback list below.
@@ -805,7 +805,7 @@ class TrendshiftService
             $topics[] = ['slug' => $slug, 'name' => $name, 'repoCount' => 12 + (($i * 7) % 19)];
         }
 
-        return $this->cacheSet('topics:all', $topics, 300000);
+        return $this->cacheSet('topics:all', $topics, 21600000);
     }
 
     // ---------------------------------------------------------------------
@@ -880,7 +880,7 @@ class TrendshiftService
                 }
             }
             if (count($posts) > 0) {
-                return $this->cacheSet('signal:posts', $posts, 300000);
+                return $this->cacheSet('signal:posts', $posts, 21600000);
             }
         } catch (Throwable) {
             // Fallback below.
@@ -897,7 +897,7 @@ class TrendshiftService
             'date' => 'Dec 16, 2026',
             'category' => 'Ecosystem Shift',
             'readTime' => '2 min read',
-        ]], 300000);
+        ]], 21600000);
     }
 
     public function getSignalPostDetail(string $slug): array
@@ -1003,7 +1003,7 @@ class TrendshiftService
         return $this->cacheSet(
             'mentions:live',
             $this->parseLiveMentions($raw['hn_live'] ?? null, $raw['ts_live'] ?? null),
-            90000
+            1800000
         );
     }
 
@@ -1131,7 +1131,7 @@ class TrendshiftService
                 }
             }
             if (count($devs) > 0) {
-                return $this->cacheSet('devs:trending', $devs, 180000);
+                return $this->cacheSet('devs:trending', $devs, 3600000);
             }
         } catch (Throwable) {
             // Fallback below.
@@ -1153,7 +1153,7 @@ class TrendshiftService
                 ];
             }
 
-            return $this->cacheSet('devs:trending', $devs, 180000);
+            return $this->cacheSet('devs:trending', $devs, 3600000);
         } catch (Throwable) {
             return [];
         }
@@ -1176,7 +1176,7 @@ class TrendshiftService
                 $repos[] = array_merge($card['repo'], ['rank' => $i + 1, 'featuredCount' => $count]);
             }
             if (count($repos) > 0) {
-                return $this->cacheSet('repos:github-trending', $repos, 120000);
+                return $this->cacheSet('repos:github-trending', $repos, 3600000);
             }
         } catch (Throwable) {
             // Fallback below.
@@ -1189,7 +1189,7 @@ class TrendshiftService
                 $repos[] = array_merge($r, ['featuredCount' => 135 - $i * 4]);
             }
 
-            return $this->cacheSet('repos:github-trending', $repos, 120000);
+            return $this->cacheSet('repos:github-trending', $repos, 3600000);
         } catch (Throwable) {
             return [];
         }
@@ -1235,13 +1235,13 @@ class TrendshiftService
                 ];
             }
             if (count($out) > 0) {
-                return $this->cacheSet('mentions:cards', $out, 90000);
+                return $this->cacheSet('mentions:cards', $out, 1800000);
             }
         } catch (Throwable) {
             // Return empty cache below.
         }
 
-        return $this->cacheSet('mentions:cards', [], 30000);
+        return $this->cacheSet('mentions:cards', [], 300000);
     }
 
     // ---------------------------------------------------------------------
@@ -2646,7 +2646,7 @@ class TrendshiftService
             $this->cacheSet(
                 'mentions:live',
                 $this->parseLiveMentions($raw['live_hn'] ?? null, $raw['live_ts'] ?? null),
-                90000
+                1800000
             );
         }
 
@@ -2697,7 +2697,7 @@ class TrendshiftService
             }
         }
 
-        $this->cacheSet('repo-mentions:'.strtolower($fullName), $allMentions, 300000);
+        $this->cacheSet('repo-mentions:'.strtolower($fullName), $allMentions, 3600000);
 
         $detail = [
             'repo' => $baseRepo,
@@ -2716,7 +2716,7 @@ class TrendshiftService
             'similarRepos' => $similarRepos,
         ];
 
-        $this->cacheSet('repo-detail:'.$this->normalizeRepoKey($idOrSlug), $detail, 300000);
+        $this->cacheSet('repo-detail:'.$this->normalizeRepoKey($idOrSlug), $detail, 3600000);
         $this->syncRepositories([$baseRepo]);
 
         return $detail;
@@ -2750,7 +2750,7 @@ class TrendshiftService
         $all = $this->cacheGet($cacheKey);
         if (! is_array($all)) {
             $all = $this->fetchRepoMentions($detail['repo']['id'], $detail['repo']['fullName']);
-            $this->cacheSet($cacheKey, $all, 300000);
+            $this->cacheSet($cacheKey, $all, 3600000);
         }
 
         return $this->paginateMentions($all, $cursor);
@@ -2912,6 +2912,11 @@ class TrendshiftService
 
     public function getLanguageStats(): array
     {
+        $cached = $this->cacheGet('stats:languages');
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         $rows = \App\Models\Repository::query()
             ->whereNotNull('language')
             ->where('language', '!=', '')
@@ -2938,7 +2943,7 @@ class TrendshiftService
             ];
         }
 
-        return $stats;
+        return $this->cacheSet('stats:languages', $stats, 21600000);
     }
 
     // ---------------------------------------------------------------------
