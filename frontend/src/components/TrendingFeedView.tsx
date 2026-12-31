@@ -48,7 +48,7 @@ export function TrendingFeedView({
 
   const refreshLive = useCallback(async () => {
     try {
-      const fresh = await getTrendingFeed(data.tier, { topicSlug, fresh: true });
+      const fresh = await getTrendingFeed(data.tier, { topicSlug });
       if (fresh.repositories?.length > 0) {
         setData(fresh);
       }
@@ -62,7 +62,7 @@ export function TrendingFeedView({
       if (document.visibilityState === "visible") {
         void refreshLive();
       }
-    }, 45_000);
+    }, 300_000);
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") {

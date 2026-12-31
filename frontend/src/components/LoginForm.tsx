@@ -136,10 +136,10 @@ export function LoginForm() {
 
   async function handleGoogle() {
     setError(null);
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
     if (!clientId) {
       setError(
-        "Google sign-in is not configured on this server. Please sign in or sign up with email and password."
+        "Google sign-in is not configured yet. Please sign in or sign up with email and password."
       );
       return;
     }

@@ -49,13 +49,58 @@ class TrendshiftService
     }
 
     // ---------------------------------------------------------------------
-    // Cache (in-memory + MySQL api_cache_entries)
+    // Cache (in-memory + local file L1 + MySQL api_cache_entries L2)
     // ---------------------------------------------------------------------
+
+    private function cacheReadLocal(string $key, bool $requireFresh): mixed
+    {
+        $path = storage_path('framework/cache/ts-l1-'.sha1($key).'.json');
+        if (! is_file($path)) {
+            return null;
+        }
+        $raw = @file_get_contents($path);
+        if ($raw === false || $raw === '') {
+            return null;
+        }
+        $decoded = json_decode($raw, true);
+        if (! is_array($decoded) || ! array_key_exists('p', $decoded)) {
+            return null;
+        }
+        if ($requireFresh && ! empty($decoded['e']) && (int) $decoded['e'] <= (int) floor(microtime(true) * 1000)) {
+            return null;
+        }
+
+        return $decoded['p'];
+    }
+
+    private function cacheWriteLocal(string $key, mixed $data, ?int $expiresAtMs): void
+    {
+        try {
+            $path = storage_path('framework/cache/ts-l1-'.sha1($key).'.json');
+            $dir = dirname($path);
+            if (! is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            $encoded = json_encode(
+                ['e' => $expiresAtMs, 'p' => $data],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+            if ($encoded !== false) {
+                @file_put_contents($path, $encoded, LOCK_EX);
+            }
+        } catch (Throwable) {
+            // Local cache is best-effort.
+        }
+    }
 
     private function cacheGet(string $key): mixed
     {
         if (array_key_exists($key, $this->memory)) {
             return $this->memory[$key];
+        }
+        $local = $this->cacheReadLocal($key, true);
+        if ($local !== null) {
+            return $this->memory[$key] = $local;
         }
         try {
             $entry = ApiCacheEntry::query()
@@ -65,6 +110,8 @@ class TrendshiftService
             if ($entry) {
                 $payload = $this->decodePayload($entry->payload);
                 $this->memory[$key] = $payload;
+                $expiresAtMs = $entry->expires_at ? ((int) $entry->expires_at->getTimestamp()) * 1000 : null;
+                $this->cacheWriteLocal($key, $payload, $expiresAtMs);
 
                 return $payload;
             }
@@ -77,11 +124,20 @@ class TrendshiftService
 
     private function cacheGetStale(string $key): mixed
     {
+        if (array_key_exists($key, $this->memory)) {
+            return $this->memory[$key];
+        }
+        $local = $this->cacheReadLocal($key, false);
+        if ($local !== null) {
+            return $this->memory[$key] = $local;
+        }
         try {
             $entry = ApiCacheEntry::query()->find($key);
             if ($entry) {
                 $payload = $this->decodePayload($entry->payload);
                 $this->memory[$key] = $payload;
+                $expiresAtMs = $entry->expires_at ? ((int) $entry->expires_at->getTimestamp()) * 1000 : null;
+                $this->cacheWriteLocal($key, $payload, $expiresAtMs);
 
                 return $payload;
             }
@@ -103,9 +159,10 @@ class TrendshiftService
         return is_array($payload) ? $payload : null;
     }
 
-    private function cacheSet(string $key, mixed $data, int $ttlMs = 120000): mixed
+    private function cacheSet(string $key, mixed $data, int $ttlMs = 3600000): mixed
     {
         $this->memory[$key] = $data;
+        $this->cacheWriteLocal($key, $data, (int) floor(microtime(true) * 1000) + $ttlMs);
         try {
             ApiCacheEntry::query()->updateOrCreate(
                 ['key' => $key],
@@ -672,7 +729,7 @@ class TrendshiftService
                         'sponsors' => $parsed['sponsors'],
                         'repositories' => $parsed['repos'],
                         'languages' => $languages,
-                    ], 30000);
+                    ], 21600000);
                 }
             } catch (Throwable) {
                 // Fallback chain below.
@@ -680,7 +737,7 @@ class TrendshiftService
             if (! is_array($baseData)) {
                 $stale = $this->cacheGetStale($cacheKey);
                 if (is_array($stale) && ! empty($stale['repositories'])) {
-                    $baseData = $stale;
+                    $baseData = $this->cacheSet($cacheKey, $stale, 600000);
                 }
             }
         }
@@ -707,7 +764,7 @@ class TrendshiftService
                 'sponsors' => [],
                 'repositories' => $ghRepos,
                 'languages' => $languages,
-            ], 120000);
+            ], 21600000);
         }
 
         $filtered = $baseData['repositories'];
@@ -767,7 +824,7 @@ class TrendshiftService
                 }
             }
             if (count($topics) > 0) {
-                return $this->cacheSet('topics:all', $topics, 300000);
+                return $this->cacheSet('topics:all', $topics, 21600000);
             }
         } catch (Throwable) {
             // Fallback list below.
@@ -775,7 +832,7 @@ class TrendshiftService
 
         $stale = $this->cacheGetStale('topics:all');
         if (is_array($stale) && count($stale) > 0) {
-            return $stale;
+            return $this->cacheSet('topics:all', $stale, 21600000);
         }
 
         $fallback = [
@@ -805,7 +862,7 @@ class TrendshiftService
             $topics[] = ['slug' => $slug, 'name' => $name, 'repoCount' => 12 + (($i * 7) % 19)];
         }
 
-        return $this->cacheSet('topics:all', $topics, 300000);
+        return $this->cacheSet('topics:all', $topics, 21600000);
     }
 
     // ---------------------------------------------------------------------
@@ -880,7 +937,7 @@ class TrendshiftService
                 }
             }
             if (count($posts) > 0) {
-                return $this->cacheSet('signal:posts', $posts, 300000);
+                return $this->cacheSet('signal:posts', $posts, 21600000);
             }
         } catch (Throwable) {
             // Fallback below.
@@ -888,7 +945,7 @@ class TrendshiftService
 
         $stale = $this->cacheGetStale('signal:posts');
         if (is_array($stale) && count($stale) > 0) {
-            return $stale;
+            return $this->cacheSet('signal:posts', $stale, 21600000);
         }
 
         return $this->cacheSet('signal:posts', [[
@@ -897,7 +954,7 @@ class TrendshiftService
             'date' => 'Dec 16, 2026',
             'category' => 'Ecosystem Shift',
             'readTime' => '2 min read',
-        ]], 300000);
+        ]], 21600000);
     }
 
     public function getSignalPostDetail(string $slug): array
@@ -1003,7 +1060,7 @@ class TrendshiftService
         return $this->cacheSet(
             'mentions:live',
             $this->parseLiveMentions($raw['hn_live'] ?? null, $raw['ts_live'] ?? null),
-            90000
+            1800000
         );
     }
 
@@ -1131,7 +1188,7 @@ class TrendshiftService
                 }
             }
             if (count($devs) > 0) {
-                return $this->cacheSet('devs:trending', $devs, 180000);
+                return $this->cacheSet('devs:trending', $devs, 3600000);
             }
         } catch (Throwable) {
             // Fallback below.
@@ -1153,7 +1210,7 @@ class TrendshiftService
                 ];
             }
 
-            return $this->cacheSet('devs:trending', $devs, 180000);
+            return $this->cacheSet('devs:trending', $devs, 3600000);
         } catch (Throwable) {
             return [];
         }
@@ -1176,7 +1233,7 @@ class TrendshiftService
                 $repos[] = array_merge($card['repo'], ['rank' => $i + 1, 'featuredCount' => $count]);
             }
             if (count($repos) > 0) {
-                return $this->cacheSet('repos:github-trending', $repos, 120000);
+                return $this->cacheSet('repos:github-trending', $repos, 3600000);
             }
         } catch (Throwable) {
             // Fallback below.
@@ -1189,7 +1246,7 @@ class TrendshiftService
                 $repos[] = array_merge($r, ['featuredCount' => 135 - $i * 4]);
             }
 
-            return $this->cacheSet('repos:github-trending', $repos, 120000);
+            return $this->cacheSet('repos:github-trending', $repos, 3600000);
         } catch (Throwable) {
             return [];
         }
@@ -1235,13 +1292,13 @@ class TrendshiftService
                 ];
             }
             if (count($out) > 0) {
-                return $this->cacheSet('mentions:cards', $out, 90000);
+                return $this->cacheSet('mentions:cards', $out, 1800000);
             }
         } catch (Throwable) {
             // Return empty cache below.
         }
 
-        return $this->cacheSet('mentions:cards', [], 30000);
+        return $this->cacheSet('mentions:cards', [], 300000);
     }
 
     // ---------------------------------------------------------------------
@@ -2646,7 +2703,7 @@ class TrendshiftService
             $this->cacheSet(
                 'mentions:live',
                 $this->parseLiveMentions($raw['live_hn'] ?? null, $raw['live_ts'] ?? null),
-                90000
+                1800000
             );
         }
 
@@ -2697,7 +2754,7 @@ class TrendshiftService
             }
         }
 
-        $this->cacheSet('repo-mentions:'.strtolower($fullName), $allMentions, 300000);
+        $this->cacheSet('repo-mentions:'.strtolower($fullName), $allMentions, 3600000);
 
         $detail = [
             'repo' => $baseRepo,
@@ -2716,7 +2773,7 @@ class TrendshiftService
             'similarRepos' => $similarRepos,
         ];
 
-        $this->cacheSet('repo-detail:'.$this->normalizeRepoKey($idOrSlug), $detail, 300000);
+        $this->cacheSet('repo-detail:'.$this->normalizeRepoKey($idOrSlug), $detail, 3600000);
         $this->syncRepositories([$baseRepo]);
 
         return $detail;
@@ -2733,7 +2790,7 @@ class TrendshiftService
         if ($detail === null) {
             $stale = $this->cacheGetStale('repo-detail:'.$key);
             if (is_array($stale)) {
-                return $stale;
+                return $this->cacheSet('repo-detail:'.$key, $stale, 600000);
             }
         }
 
@@ -2750,7 +2807,7 @@ class TrendshiftService
         $all = $this->cacheGet($cacheKey);
         if (! is_array($all)) {
             $all = $this->fetchRepoMentions($detail['repo']['id'], $detail['repo']['fullName']);
-            $this->cacheSet($cacheKey, $all, 300000);
+            $this->cacheSet($cacheKey, $all, 3600000);
         }
 
         return $this->paginateMentions($all, $cursor);
@@ -2912,6 +2969,11 @@ class TrendshiftService
 
     public function getLanguageStats(): array
     {
+        $cached = $this->cacheGet('stats:languages');
+        if (is_array($cached)) {
+            return $cached;
+        }
+
         $rows = \App\Models\Repository::query()
             ->whereNotNull('language')
             ->where('language', '!=', '')
@@ -2938,7 +3000,7 @@ class TrendshiftService
             ];
         }
 
-        return $stats;
+        return $this->cacheSet('stats:languages', $stats, 21600000);
     }
 
     // ---------------------------------------------------------------------
@@ -2947,43 +3009,69 @@ class TrendshiftService
 
     public function syncRepositories(array $repos): void
     {
+        $rows = [];
         foreach ($repos as $repo) {
             if (! is_array($repo) || empty($repo['id'])) {
                 continue;
             }
-            try {
-                $createdAt = ! empty($repo['createdAt']) ? strtotime((string) $repo['createdAt']) : false;
-                Repository::query()->updateOrCreate(
-                    ['id' => (string) $repo['id']],
-                    [
-                        'full_name' => (string) ($repo['fullName'] ?? ''),
-                        'owner' => $repo['owner'] ?? null,
-                        'name' => $repo['name'] ?? null,
-                        'description' => $repo['description'] ?? null,
-                        'language' => $repo['language'] ?? null,
-                        'language_color' => $repo['languageColor'] ?? null,
-                        'stars' => (int) ($repo['stars'] ?? 0),
-                        'forks' => (int) ($repo['forks'] ?? 0),
-                        'stars_formatted' => $repo['starsFormatted'] ?? null,
-                        'forks_formatted' => $repo['forksFormatted'] ?? null,
-                        'gained_label' => $repo['gainedLabel'] ?? null,
-                        'is_new_year' => $repo['isNewYear'] ?? null,
-                        'mentions' => $repo['mentions'] ?? [],
-                        'likes' => (int) ($repo['likes'] ?? 0),
-                        'bookmarks' => (int) ($repo['bookmarks'] ?? 0),
-                        'topics' => $repo['topics'] ?? [],
-                        'github_url' => $repo['githubUrl'] ?? null,
-                        'avatar_url' => $repo['avatarUrl'] ?? null,
-                        'homepage' => $repo['homepage'] ?? null,
-                        'license' => $repo['license'] ?? null,
-                        'license_spdx' => $repo['licenseSpdx'] ?? null,
-                        'default_branch' => $repo['defaultBranch'] ?? null,
-                        'github_created_at' => $createdAt !== false ? Carbon::createFromTimestampUTC($createdAt) : null,
-                    ]
-                );
-            } catch (Throwable $e) {
-                Log::warning('Repository persistence failed: '.$e->getMessage());
+            $createdAt = ! empty($repo['createdAt']) ? strtotime((string) $repo['createdAt']) : false;
+            $rows[] = [
+                'id' => (string) $repo['id'],
+                'full_name' => (string) ($repo['fullName'] ?? ''),
+                'owner' => $repo['owner'] ?? null,
+                'name' => $repo['name'] ?? null,
+                'description' => $repo['description'] ?? null,
+                'language' => $repo['language'] ?? null,
+                'language_color' => $repo['languageColor'] ?? null,
+                'stars' => (int) ($repo['stars'] ?? 0),
+                'forks' => (int) ($repo['forks'] ?? 0),
+                'stars_formatted' => $repo['starsFormatted'] ?? null,
+                'forks_formatted' => $repo['forksFormatted'] ?? null,
+                'gained_label' => $repo['gainedLabel'] ?? null,
+                'is_new_year' => isset($repo['isNewYear']) ? (int) $repo['isNewYear'] : null,
+                'mentions' => json_encode($repo['mentions'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'likes' => (int) ($repo['likes'] ?? 0),
+                'bookmarks' => (int) ($repo['bookmarks'] ?? 0),
+                'topics' => json_encode($repo['topics'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'github_url' => $repo['githubUrl'] ?? null,
+                'avatar_url' => $repo['avatarUrl'] ?? null,
+                'homepage' => $repo['homepage'] ?? null,
+                'license' => $repo['license'] ?? null,
+                'license_spdx' => $repo['licenseSpdx'] ?? null,
+                'default_branch' => $repo['defaultBranch'] ?? null,
+                'github_created_at' => $createdAt !== false ? Carbon::createFromTimestampUTC($createdAt)->toDateTimeString() : null,
+            ];
+        }
+        if ($rows === []) {
+            return;
+        }
+
+        $fingerprint = sha1((string) json_encode($rows));
+        $marker = storage_path('framework/cache/ts-sync-'.$fingerprint);
+        if (is_file($marker) && (time() - (int) @filemtime($marker)) < 21600) {
+            return;
+        }
+
+        try {
+            Repository::query()->upsert(
+                $rows,
+                ['id'],
+                [
+                    'full_name', 'owner', 'name', 'description', 'language', 'language_color',
+                    'stars', 'forks', 'stars_formatted', 'forks_formatted', 'gained_label',
+                    'is_new_year', 'mentions', 'likes', 'bookmarks', 'topics', 'github_url',
+                    'avatar_url', 'homepage', 'license', 'license_spdx', 'default_branch',
+                    'github_created_at',
+                ]
+            );
+            @touch($marker);
+            foreach (glob(storage_path('framework/cache/ts-sync-*')) ?: [] as $old) {
+                if ($old !== $marker && (time() - (int) @filemtime($old)) > 86400) {
+                    @unlink($old);
+                }
             }
+        } catch (Throwable $e) {
+            Log::warning('Repository persistence failed: '.$e->getMessage());
         }
     }
 
