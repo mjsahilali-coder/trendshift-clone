@@ -26,7 +26,26 @@ class User extends Authenticatable
         ];
     }
 
-    public function tokens(): HasMany
+    public function isAdmin(): bool
+    {
+        $email = strtolower(trim((string) $this->email));
+        if ($email === '') {
+            return false;
+        }
+
+        $admins = config('services.admin.emails', []);
+
+        return is_array($admins) && in_array($email, array_map(
+            static fn ($value): string => strtolower(trim((string) $value)),
+            $admins
+        ), true);
+    }
+
+    /**
+     * Custom API tokens relation. Named apiTokens() so it does not clash with
+     * Sanctum's HasApiTokens::tokens() relation used by createToken().
+     */
+    public function apiTokens(): HasMany
     {
         return $this->hasMany(ApiToken::class);
     }

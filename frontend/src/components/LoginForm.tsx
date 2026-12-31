@@ -1,10 +1,71 @@
 import React, { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
 import { createInitialsAvatarUrl } from "@/lib/avatar";
-import { authLogin, authRegister } from "@/services/api";
+import { authGoogle, authLogin, authRegister } from "@/services/api";
 import { useAppState } from "./AppStateProvider";
+
+type GoogleTokenResponse = {
+  access_token?: string;
+  error?: string;
+  error_description?: string;
+};
+
+type GoogleTokenError = {
+  type?: string;
+  message?: string;
+};
+
+type GoogleTokenClient = {
+  requestAccessToken: (overrides?: { prompt?: string }) => void;
+};
+
+type GoogleIdentity = {
+  accounts: {
+    oauth2: {
+      initTokenClient: (config: {
+        client_id: string;
+        scope: string;
+        callback: (response: GoogleTokenResponse) => void;
+        error_callback?: (error: GoogleTokenError) => void;
+      }) => GoogleTokenClient;
+    };
+  };
+};
+
+declare global {
+  interface Window {
+    google?: GoogleIdentity;
+  }
+}
+
+let googleScriptPromise: Promise<void> | null = null;
+
+function loadGoogleIdentityScript(): Promise<void> {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+
+  if (!googleScriptPromise) {
+    googleScriptPromise = new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[data-google-identity="true"]'
+      );
+      const script = existing ?? document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.dataset.googleIdentity = "true";
+      script.addEventListener("load", () => resolve());
+      script.addEventListener("error", () => {
+        googleScriptPromise = null;
+        reject(new Error("Failed to load Google sign-in. Please try again."));
+      });
+      if (!existing) document.head.appendChild(script);
+    });
+  }
+
+  return googleScriptPromise;
+}
 
 function GoogleLogo() {
   return (
@@ -37,7 +98,7 @@ export function LoginForm() {
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const { signIn } = useAppState();
+  const { signIn, openScanner } = useAppState();
   const navigate = useNavigate();
 
   async function handleSubmit(e: React.FormEvent) {
@@ -63,6 +124,7 @@ export function LoginForm() {
         avatarUrl: createInitialsAvatarUrl(res.user.name),
         provider: "email",
         token: res.token,
+        isAdmin: Boolean(res.user.is_admin),
       });
       navigate("/", { replace: true });
     } catch (err) {
@@ -72,14 +134,88 @@ export function LoginForm() {
     }
   }
 
-  function handleGoogle() {
-    setError(
-      "Google OAuth is not configured on this server. Please sign in or sign up with email and password."
-    );
+  async function handleGoogle() {
+    setError(null);
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      setError(
+        "Google sign-in is not configured on this server. Please sign in or sign up with email and password."
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await loadGoogleIdentityScript();
+      const google = window.google;
+      if (!google?.accounts?.oauth2) {
+        throw new Error("Google sign-in failed to load. Please try again.");
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "openid email profile",
+        callback: async (response) => {
+          if (response.error || !response.access_token) {
+            setSubmitting(false);
+            if (
+              response.error !== "access_denied" &&
+              response.error !== "popup_closed_by_user"
+            ) {
+              setError(
+                response.error_description || "Google sign-in was cancelled."
+              );
+            }
+            return;
+          }
+
+          try {
+            const res = await authGoogle({
+              access_token: response.access_token,
+            });
+            signIn({
+              username: res.user.name,
+              email: res.user.email,
+              avatarUrl: createInitialsAvatarUrl(res.user.name),
+              provider: "google",
+              token: res.token,
+              isAdmin: Boolean(res.user.is_admin),
+            });
+            navigate("/", { replace: true });
+          } catch (err) {
+            setError(
+              err instanceof Error ? err.message : "Google sign-in failed"
+            );
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        error_callback: (err) => {
+          setSubmitting(false);
+          if (err.type !== "popup_closed") {
+            setError(err.message || "Google sign-in was cancelled.");
+          }
+        },
+      });
+
+      tokenClient.requestAccessToken({ prompt: "select_account" });
+    } catch (err) {
+      setSubmitting(false);
+      setError(err instanceof Error ? err.message : "Google sign-in failed");
+    }
   }
 
   return (
-    <div className="bg-field flex min-h-screen flex-col">
+    <div className="bg-field relative flex min-h-screen flex-col">
+      <button
+        type="button"
+        onClick={() => openScanner()}
+        className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring absolute top-4 right-4 z-10 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors"
+      >
+        <ShieldCheck className="size-3.5" />
+        <span className="hidden sm:inline">Security Scan</span>
+        <span className="sm:hidden">Scan</span>
+      </button>
       <div className="flex flex-1 justify-center px-4 pt-[12vh]">
         <div className="w-full max-w-sm">
           <div className="mb-2 w-36">

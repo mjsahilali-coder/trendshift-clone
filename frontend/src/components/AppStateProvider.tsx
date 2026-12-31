@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { authLogout, toggleUserBookmark, toggleUserLike } from "@/services/api";
+import { authLogout, getAuthUser, toggleUserBookmark, toggleUserLike } from "@/services/api";
 import type { TrendingRepo } from "@/types/trendshift";
+import { createInitialsAvatarUrl } from "@/lib/avatar";
 
 export interface AuthUser {
   username: string;
@@ -8,6 +9,13 @@ export interface AuthUser {
   avatarUrl: string;
   provider: "github" | "google" | "email";
   token?: string;
+  isAdmin?: boolean;
+}
+
+export interface ScannerTarget {
+  id?: string;
+  fullName?: string;
+  startNew?: boolean;
 }
 
 interface AppStateContextValue {
@@ -35,6 +43,9 @@ interface AppStateContextValue {
   repoModalId: string | null;
   openRepoModal: (id: string) => void;
   closeRepoModal: () => void;
+  scannerTarget: ScannerTarget | null;
+  openScanner: (target?: ScannerTarget) => void;
+  closeScanner: () => void;
 }
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
@@ -51,25 +62,45 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [repoModalId, setRepoModalId] = useState<string | null>(null);
+  const [scannerTarget, setScannerTarget] = useState<ScannerTarget | null>(null);
 
   useEffect(() => {
-    try {
-      const savedLikes = localStorage.getItem("ts_likes");
-      if (savedLikes) setLikedIds(JSON.parse(savedLikes));
-      const savedBookmarks = localStorage.getItem("ts_bookmarks");
-      if (savedBookmarks) setBookmarkedRepos(JSON.parse(savedBookmarks));
-      const savedSubmitted = localStorage.getItem("ts_submitted");
-      if (savedSubmitted) setSubmittedRepos(JSON.parse(savedSubmitted));
-      const savedUser = localStorage.getItem("ts_user");
-      if (savedUser) setUser(JSON.parse(savedUser));
-      const savedTheme = localStorage.getItem("ts_theme");
-      if (savedTheme === "dark") {
-        setTheme("dark");
-        document.documentElement.classList.add("dark");
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const savedLikes = localStorage.getItem("ts_likes");
+        if (savedLikes) setLikedIds(JSON.parse(savedLikes));
+        const savedBookmarks = localStorage.getItem("ts_bookmarks");
+        if (savedBookmarks) setBookmarkedRepos(JSON.parse(savedBookmarks));
+        const savedSubmitted = localStorage.getItem("ts_submitted");
+        if (savedSubmitted) setSubmittedRepos(JSON.parse(savedSubmitted));
+        const savedTheme = localStorage.getItem("ts_theme");
+        if (savedTheme === "dark") {
+          setTheme("dark");
+          document.documentElement.classList.add("dark");
+        }
+
+        // Restore user session from httpOnly cookie via /auth/me
+        const res = await getAuthUser("");
+        if (!cancelled) {
+          setUser({
+            username: res.user.name,
+            email: res.user.email,
+            avatarUrl: createInitialsAvatarUrl(res.user.name),
+            provider: "email",
+            isAdmin: Boolean(res.user.is_admin),
+          });
+        }
+      } catch {
+        // No active session — user is not signed in
       }
-    } catch {
-      // ignore storage access issues
     }
+
+    restoreSession();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -128,7 +159,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const signIn = (nextUser: AuthUser) => {
     setUser(nextUser);
     try {
-      localStorage.setItem("ts_user", JSON.stringify(nextUser));
+      // Store user info WITHOUT the token (token is in httpOnly cookie)
+      localStorage.setItem(
+        "ts_user",
+        JSON.stringify({
+          username: nextUser.username,
+          email: nextUser.email,
+          avatarUrl: nextUser.avatarUrl,
+          provider: nextUser.provider,
+          isAdmin: Boolean(nextUser.isAdmin),
+        })
+      );
     } catch {}
   };
 
@@ -151,6 +192,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const closeRepoModal = useCallback(() => {
     setRepoModalId(null);
+  }, []);
+
+  const openScanner = useCallback((target?: ScannerTarget) => {
+    setSearchOpen(false);
+    setSubmitOpen(false);
+    setSignInOpen(false);
+    setScannerTarget(target ?? {});
+  }, []);
+
+  const closeScanner = useCallback(() => {
+    setScannerTarget(null);
   }, []);
 
   const toggleTheme = () => {
@@ -195,6 +247,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         repoModalId,
         openRepoModal,
         closeRepoModal,
+        scannerTarget,
+        openScanner,
+        closeScanner,
       }}
     >
       {children}

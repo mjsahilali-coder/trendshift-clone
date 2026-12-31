@@ -1,8 +1,12 @@
+import { useEffect, useState } from "react";
 import { Link } from "@/components/AppLink";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { SignalUpgrade } from "@/components/SignalUpgrade";
+import { useAppState } from "@/components/AppStateProvider";
+import { getSignalAccess } from "@/services/api";
+import type { SignalAccess } from "@/types/trendshift";
 
 const HEATING_UP = [
   [
@@ -79,9 +83,32 @@ function ExampleCard({
 
 export default function SignalPage() {
   useDocumentTitle("Trendshift Signal — API & MCP for open-source trends | Trendshift");
+  const { user } = useAppState();
+  const [access, setAccess] = useState<SignalAccess | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setAccess(null);
+      return;
+    }
+    let cancelled = false;
+    getSignalAccess()
+      .then((result) => {
+        if (!cancelled) setAccess(result);
+      })
+      .catch(() => {
+        if (!cancelled) setAccess(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const adminFreeAccess = Boolean(access?.has_access && access?.is_admin);
+
   return (
     <Shell variant="standalone">
-      <div className="max-w-360 mx-auto px-4 pt-12 pb-28 sm:px-6 sm:pt-16 lg:px-8">
+      <div className="max-w-360 mx-auto px-4 pt-12 pb-4 sm:px-6 sm:pt-16 lg:px-8 lg:pb-6">
         <div className="mx-auto max-w-5xl">
           <div className="flex max-w-5xl flex-col gap-12">
             <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_22rem]">
@@ -101,12 +128,25 @@ export default function SignalPage() {
                 id="subscribe"
                 aria-label="Signal plan"
               >
-                <p className="flex items-baseline gap-1.5 px-6 pt-6 pb-1">
-                  <span className="text-display font-mono font-semibold tabular-nums">
-                    $9
-                  </span>
-                  <span className="text-muted-foreground text-sm">/month</span>
-                </p>
+                {adminFreeAccess ? (
+                  <div className="px-6 pt-6 pb-1">
+                    <p className="flex items-baseline gap-1.5">
+                      <span className="text-display font-semibold">Free</span>
+                      <span className="text-muted-foreground text-sm">admin access</span>
+                    </p>
+                    <p className="text-primary mt-1 inline-flex items-center gap-1.5 text-xs font-medium">
+                      <ShieldCheck className="size-3.5" />
+                      Administrator account — verified by backend
+                    </p>
+                  </div>
+                ) : (
+                  <p className="flex items-baseline gap-1.5 px-6 pt-6 pb-1">
+                    <span className="text-display font-mono font-semibold tabular-nums">
+                      $9
+                    </span>
+                    <span className="text-muted-foreground text-sm">/month</span>
+                  </p>
+                )}
                 <ul
                   role="list"
                   className="divide-border/60 divide-y px-6 pt-3 pb-5"
@@ -143,7 +183,20 @@ export default function SignalPage() {
                     </span>
                   </li>
                 </ul>
-                <SignalUpgrade />
+                {adminFreeAccess ? (
+                  <div className="bg-band border-border flex flex-col gap-2 border-t px-6 py-5">
+                    <p className="text-foreground inline-flex items-center gap-2 text-sm font-medium">
+                      <ShieldCheck className="text-primary size-4 shrink-0" />
+                      Signal access active
+                    </p>
+                    <p className="text-muted-foreground text-xs leading-relaxed">
+                      Signal is free for administrator accounts. Access is authorized by the
+                      Trendshift backend using ADMIN_EMAILS, with no subscription required.
+                    </p>
+                  </div>
+                ) : (
+                  <SignalUpgrade />
+                )}
               </section>
             </div>
 

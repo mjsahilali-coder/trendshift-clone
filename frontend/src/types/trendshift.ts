@@ -198,3 +198,207 @@ export interface AssistantResponse {
   items: AssistantItem[];
   suggestions: string[];
 }
+
+export interface SignalAccess {
+  authenticated: boolean;
+  has_access: boolean;
+  is_admin: boolean;
+  access_type: "admin_free" | "requires_subscription";
+  requires_subscription: boolean;
+  price_monthly: number;
+  message: string;
+}
+
+export type SecuritySeverity = "critical" | "high" | "medium" | "low";
+export type SecurityConfidence = "confirmed" | "potential";
+export type SecurityOverallStatus = "secure" | "warning" | "critical";
+export type SecurityScanStatus = "queued" | "running" | "completed" | "failed";
+
+export interface SecurityScanCounts {
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+}
+
+export interface SecurityFinding {
+  id: number;
+  fingerprint: string;
+  category: string;
+  severity: SecuritySeverity;
+  confidence: SecurityConfidence;
+  title: string;
+  description: string;
+  recommendation: string;
+  file_path: string | null;
+  line_number: number | null;
+  package_name: string | null;
+  package_version: string | null;
+  vulnerability_id: string | null;
+  evidence_redacted: string | null;
+  references: string[];
+}
+
+export interface SecurityScanDifference {
+  previous_scan_id: number;
+  previous_score: number | null;
+  previous_scanned_at: string | null;
+  score_delta: number;
+  counts_delta: SecurityScanCounts;
+  new_count: number;
+  resolved_count: number;
+  new_findings: SecurityFinding[];
+  resolved_findings: SecurityFinding[];
+}
+
+export interface SecurityScanReport {
+  id: number;
+  repository_id: string;
+  repository_full_name: string;
+  status: SecurityScanStatus;
+  score: number | null;
+  overall_status: SecurityOverallStatus | null;
+  counts: SecurityScanCounts;
+  total_findings: number;
+  files_scanned: number;
+  dependencies_checked: number;
+  duration_ms: number | null;
+  trigger_type: string;
+  scanner_version: string;
+  previous_scan_id: number | null;
+  scanned_at: string | null;
+  started_at: string | null;
+  created_at: string | null;
+  requested_by: { id: number; name: string; is_admin: boolean } | null;
+  error_message: string | null;
+  metadata: Record<string, unknown> | null;
+  findings: SecurityFinding[];
+  difference: SecurityScanDifference | null;
+}
+
+export interface RepositorySecurityScanPayload {
+  repository: { id: string; full_name: string; github_url: string | null };
+  latest: SecurityScanReport | null;
+  history: SecurityScanReport[];
+}
+
+export interface SecurityScanStartResponse {
+  scan: SecurityScanReport;
+  started: boolean;
+  deduplicated: boolean;
+  message?: string;
+}
+
+export interface SecurityScanDetailResponse {
+  scan: SecurityScanReport;
+}
+
+export interface SecurityScanOverviewScan {
+  id: number;
+  repository_id: string;
+  repository_full_name: string;
+  status: SecurityScanStatus;
+  score: number | null;
+  overall_status: SecurityOverallStatus | null;
+  counts: SecurityScanCounts;
+  total_findings: number;
+  files_scanned: number;
+  dependencies_checked: number;
+  duration_ms: number | null;
+  scanned_at: string | null;
+  started_at: string | null;
+  created_at: string | null;
+  error_message: string | null;
+}
+
+export interface SecurityScanOverviewRepository {
+  id: string;
+  full_name: string;
+  github_url: string | null;
+  stars: number;
+  language: string | null;
+  scan: SecurityScanOverviewScan | null;
+}
+
+export interface SecurityScanOverviewSummary {
+  total_repositories: number;
+  scanned: number;
+  unscanned: number;
+  queued: number;
+  running: number;
+  failed: number;
+  secure: number;
+  warning: number;
+  critical: number;
+  total_findings: number;
+  average_score: number | null;
+}
+
+export interface SecurityScanOverviewHistoryItem {
+  id: number;
+  repository_id: string;
+  repository_full_name: string;
+  status: SecurityScanStatus;
+  score: number | null;
+  overall_status: SecurityOverallStatus | null;
+  total_findings: number;
+  scanned_at: string | null;
+  started_at: string | null;
+  created_at: string | null;
+  trigger_type: string;
+  error_message: string | null;
+  requested_by: { id: number; name: string; is_admin: boolean } | null;
+}
+
+export interface SecurityScanOverviewResponse {
+  summary: SecurityScanOverviewSummary;
+  repositories: SecurityScanOverviewRepository[];
+  recent_scans: SecurityScanOverviewHistoryItem[];
+}
+
+export interface SecurityScanAllResponse {
+  total: number;
+  started: number;
+  skipped: number;
+  failed: number;
+  message: string;
+}
+
+export interface SecurityScanProjectFinding {
+  id: number;
+  security_scan_id: number;
+  repository_id: string;
+  repository_full_name: string;
+  fingerprint: string;
+  category: string;
+  severity: SecuritySeverity;
+  confidence: SecurityConfidence;
+  title: string;
+  description: string;
+  recommendation: string;
+  file_path: string | null;
+  line_number: number | null;
+  package_name: string | null;
+  package_version: string | null;
+  vulnerability_id: string | null;
+  evidence_redacted: string | null;
+  references: string[];
+  scanned_at: string | null;
+}
+
+export interface SecurityScanProjectFindingsSummary {
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  total: number;
+}
+
+export interface SecurityScanProjectFindingsResponse {
+  summary: SecurityScanProjectFindingsSummary;
+  findings: SecurityScanProjectFinding[];
+  page: number;
+  per_page: number;
+  filtered_total: number;
+  has_more: boolean;
+}

@@ -5,6 +5,13 @@ import type {
   LiveMentionCard,
   LiveMentionItem,
   RepoDetailData,
+  RepositorySecurityScanPayload,
+  SecurityScanAllResponse,
+  SecurityScanDetailResponse,
+  SecurityScanOverviewResponse,
+  SecurityScanProjectFindingsResponse,
+  SecurityScanStartResponse,
+  SignalAccess,
   SignalPost,
   SocialMentionsPayload,
   TopicOverview,
@@ -238,9 +245,10 @@ export interface AuthResponse {
     id: number;
     name: string;
     email: string;
+    is_admin?: boolean;
     created_at?: string;
   };
-  token: string;
+  token?: string;
 }
 
 export async function authRegister(payload: {
@@ -267,10 +275,25 @@ export async function authLogin(payload: {
   });
 }
 
+export async function authGoogle(payload: {
+  access_token: string;
+}): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>("/auth/google", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+}
+
 export async function authLogout(token: string): Promise<void> {
   await apiRequest<{ message: string }>("/auth/logout", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+}
+
+export async function getAuthUser(token: string): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>("/auth/me", {
     cache: "no-store",
   });
 }
@@ -283,7 +306,6 @@ export async function toggleUserLike(
     "/user/likes/toggle",
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ repository_id: repositoryId }),
       cache: "no-store",
     }
@@ -298,7 +320,6 @@ export async function toggleUserBookmark(
     "/user/bookmarks/toggle",
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({ repository_id: repositoryId }),
       cache: "no-store",
     }
@@ -314,6 +335,75 @@ export async function askAssistant(
     method: "POST",
     body: JSON.stringify({ message, currentPath }),
     signal,
+    cache: "no-store",
+  });
+}
+
+export async function getSignalAccess(signal?: AbortSignal): Promise<SignalAccess> {
+  return apiRequest<SignalAccess>("/signal/access", {
+    signal,
+    cache: "no-store",
+  });
+}
+
+export async function getRepositorySecurityScan(
+  repositoryId: string,
+  signal?: AbortSignal
+): Promise<RepositorySecurityScanPayload> {
+  return apiRequest<RepositorySecurityScanPayload>(
+    `/repositories/${encodeURIComponent(repositoryId)}/security-scan`,
+    { signal, cache: "no-store" }
+  );
+}
+
+export async function startRepositorySecurityScan(
+  repositoryId: string
+): Promise<SecurityScanStartResponse> {
+  return apiRequest<SecurityScanStartResponse>(
+    `/repositories/${encodeURIComponent(repositoryId)}/security-scan`,
+    { method: "POST", cache: "no-store" }
+  );
+}
+
+export async function getSecurityScan(
+  scanId: number,
+  signal?: AbortSignal
+): Promise<SecurityScanDetailResponse> {
+  return apiRequest<SecurityScanDetailResponse>(`/security-scans/${scanId}`, {
+    signal,
+    cache: "no-store",
+  });
+}
+
+export async function getSecurityScanOverview(
+  signal?: AbortSignal
+): Promise<SecurityScanOverviewResponse> {
+  return apiRequest<SecurityScanOverviewResponse>("/security-scans/overview", {
+    signal,
+    cache: "no-store",
+  });
+}
+
+export async function getProjectSecurityFindings(
+  options?: { page?: number; perPage?: number; severity?: string; category?: string; search?: string },
+  signal?: AbortSignal
+): Promise<SecurityScanProjectFindingsResponse> {
+  const params = new URLSearchParams();
+  if (options?.page) params.set("page", String(options.page));
+  if (options?.perPage) params.set("per_page", String(options.perPage));
+  if (options?.severity) params.set("severity", options.severity);
+  if (options?.category) params.set("category", options.category);
+  if (options?.search) params.set("search", options.search);
+  const query = params.toString();
+  return apiRequest<SecurityScanProjectFindingsResponse>(
+    `/security-scans/project-findings${query ? `?${query}` : ""}`,
+    { signal, cache: "no-store" }
+  );
+}
+
+export async function startAllRepositorySecurityScans(): Promise<SecurityScanAllResponse> {
+  return apiRequest<SecurityScanAllResponse>("/security-scans/scan-all", {
+    method: "POST",
     cache: "no-store",
   });
 }

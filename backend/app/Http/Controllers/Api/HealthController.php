@@ -41,7 +41,6 @@ class HealthController extends Controller
             'service' => 'Trendshift API',
             'framework' => 'Laravel '.app()->version(),
             'timestamp' => now()->toIso8601String(),
-            'database' => $db,
         ]);
     }
 }

@@ -302,6 +302,7 @@ export function SignInModal() {
           avatarUrl: createInitialsAvatarUrl(res.user.name),
           provider: "email",
           token: res.token,
+          isAdmin: Boolean(res.user.is_admin),
         });
       }
       setUsername("");

@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\LiveMentionController;
 use App\Http\Controllers\Api\RepositoryController;
 use App\Http\Controllers\Api\SearchController;
+use App\Http\Controllers\Api\SecurityScanController;
+use App\Http\Controllers\Api\SignalAccessController;
 use App\Http\Controllers\Api\SignalPostController;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\SubmitController;
@@ -26,6 +28,10 @@ Route::middleware('throttle:60,1')->group(function () {
 
     Route::get('/repositories/{id}', [RepositoryController::class, 'show']);
     Route::get('/repositories/{id}/mentions', [RepositoryController::class, 'mentions']);
+    Route::get('/repositories/{id}/security-scan', [SecurityScanController::class, 'latest']);
+    Route::get('/security-scans/overview', [SecurityScanController::class, 'overview']);
+    Route::get('/security-scans/project-findings', [SecurityScanController::class, 'projectFindings']);
+    Route::get('/security-scans/{scan}', [SecurityScanController::class, 'show'])->whereNumber('scan');
 
     Route::get('/search', [SearchController::class, 'index']);
 
@@ -44,15 +50,26 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::post('/assistant', [AssistantController::class, 'chat']);
 });
 
+Route::middleware('throttle:8,10')->group(function () {
+    Route::post('/repositories/{id}/security-scan', [SecurityScanController::class, 'store']);
+});
+
+Route::middleware('throttle:4,10')->group(function () {
+    Route::post('/security-scans/scan-all', [SecurityScanController::class, 'scanAll']);
+});
+
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/google', [AuthController::class, 'google']);
     Route::post('/submit', [SubmitController::class, 'store']);
 });
 
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::get('/signal/access', [SignalAccessController::class, 'status']);
+    Route::get('/signal/access/verify', [SignalAccessController::class, 'verify'])->middleware('signal.access');
     Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
     Route::put('/auth/preferences', [AuthController::class, 'updatePreferences']);
 

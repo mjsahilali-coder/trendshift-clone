@@ -22,6 +22,7 @@ import {
   LogOut,
   Megaphone,
   Github,
+  ShieldCheck,
 } from "lucide-react";
 import type { SignalPost } from "@/types/trendshift";
 import { createInitialsAvatarUrl } from "@/lib/avatar";
@@ -29,6 +30,7 @@ import { useAppState } from "./AppStateProvider";
 import { SearchModal, SignInModal, SubmitRepoModal } from "./Modals";
 import { RepoModalHost } from "./RepoModal";
 import { AiAssistant } from "./AiAssistant";
+import { HeaderScanControl } from "./HeaderScanControl";
 
 const SPONSORS = [
   {
@@ -576,7 +578,7 @@ function SiteFooter() {
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+      <div className="mx-auto max-w-7xl px-6 pt-8 pb-12 lg:px-8">
         <div className="xl:grid xl:grid-cols-3 xl:gap-16">
           <div>
             <button
@@ -759,6 +761,7 @@ export function SiteChrome({
     signOut,
     theme,
     toggleTheme,
+    openScanner,
   } = useAppState();
   const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -789,15 +792,6 @@ export function SiteChrome({
 
   return (
     <div className="bg-field flex min-h-screen flex-col">
-      {/* Top 728x90 ad */}
-      <div className="hidden text-center lg:block">
-        <div
-          className="bg-field inline-block"
-          style={{ width: 728, height: 90 }}
-          data-ad-slot="2110836167"
-        />
-      </div>
-
       {/* Header */}
       <div className="pointer-events-none sticky top-0 z-40 lg:relative">
         <nav
@@ -805,7 +799,7 @@ export function SiteChrome({
           className="bg-secondary/80 border-primary/15 pointer-events-auto border-b backdrop-blur-sm"
         >
           <div className="mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative flex h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_minmax(0,48rem)_1fr]">
+            <div className="relative flex h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[minmax(160px,1fr)_minmax(0,48rem)_auto]">
               <div className="w-30 font-semibold sm:w-40">
                 <Link href="/" aria-label="Trendshift home">
                   <img
@@ -820,8 +814,8 @@ export function SiteChrome({
 
               <HeaderSearch />
 
-              <div className="flex items-center gap-3 lg:gap-5 lg:justify-self-end">
-                <nav className="hidden shrink-0 items-center gap-2 xl:flex">
+              <div className="flex items-center gap-2 sm:gap-3 lg:justify-self-end">
+                <nav className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
                   <Link
                     href="/signal"
                     aria-current={pathname.startsWith("/signal") ? "page" : undefined}
@@ -838,7 +832,12 @@ export function SiteChrome({
                     Advertise
                     {advertiseUnderline}
                   </Link>
+                  <HeaderScanControl />
                 </nav>
+
+                <div className="lg:hidden">
+                  <HeaderScanControl compact />
+                </div>
 
                 <div className="hidden items-center gap-2 lg:flex">
                   <button
@@ -971,6 +970,17 @@ export function SiteChrome({
                   </button>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openScanner();
+                }}
+                className="border-primary/35 bg-primary/10 text-primary focus-ring inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border text-sm font-semibold"
+              >
+                <ShieldCheck className="size-4" />
+                Security Scan All Repositories
+              </button>
               <SidebarNav onNavigate={() => setMobileMenuOpen(false)} />
             </div>
           </div>
@@ -978,7 +988,7 @@ export function SiteChrome({
       </div>
 
       {/* Main */}
-      <main className="bg-field flex-1">
+      <main className="bg-field">
         {variant === "grid" && (
           <div className="border-border/60 bg-background/95 sticky top-16 z-30 flex items-center border-b backdrop-blur-md lg:hidden">
             <div className="relative min-w-0 flex-1 overflow-x-auto py-2.5">
@@ -1027,7 +1037,7 @@ export function SiteChrome({
         )}
 
         {variant === "grid" ? (
-          <div className="mx-auto px-4 pt-12 pb-24 sm:px-6 lg:px-8">
+          <div className="mx-auto px-4 pt-12 pb-4 sm:px-6 lg:px-8 lg:pb-6">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-8 xl:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:gap-x-10">
               <div className="hidden xl:block">
                 <aside className="sticky top-6 flex flex-col gap-6">
@@ -1053,22 +1063,6 @@ export function SiteChrome({
         )}
         <div id="mobile-dock-sentinel" aria-hidden="true" className="-mb-px h-px" />
       </main>
-
-      {/* Bottom ad strip */}
-      <div className="bg-field">
-        <div
-          data-testid="bottom-ad-strip"
-          className="mx-auto hidden max-w-7xl px-4 py-4 lg:block"
-        >
-          <div className="mx-auto text-center">
-            <div
-              className="bg-field inline-block"
-              style={{ width: 728, height: 90 }}
-              data-ad-slot="2110836168"
-            />
-          </div>
-        </div>
-      </div>
 
       <SiteFooter />
       <MobileDock />

@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AppStateProvider } from "@/components/AppStateProvider";
+import { SecurityScannerModal } from "@/components/SecurityScannerModal";
 import { FeedPage } from "@/pages/FeedPage";
 import TopicsPage from "@/pages/TopicsPage";
 import TopicDetailPage from "@/pages/TopicDetailPage";
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        <SecurityScannerModal />
       </AppStateProvider>
     </BrowserRouter>
   );

@@ -8,7 +8,10 @@ use App\Models\UserPreference;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -30,10 +33,20 @@ class AuthController extends Controller
 
         $token = $user->createToken('web')->plainTextToken;
 
+        $cookie = cookie(
+            'trendshift_auth_token',
+            $token,
+            minutes: 120,
+            path: '/',
+            domain: null,
+            secure: env('SESSION_SECURE_COOKIE', false),
+            httpOnly: true,
+            sameSite: 'lax'
+        );
+
         return response()->json([
             'user' => $this->formatUser($user),
-            'token' => $token,
-        ], 201);
+        ], 201)->withCookie($cookie);
     }
 
     public function login(Request $request): JsonResponse
@@ -53,17 +66,109 @@ class AuthController extends Controller
 
         $token = $user->createToken('web')->plainTextToken;
 
+        $cookie = cookie(
+            'trendshift_auth_token',
+            $token,
+            minutes: 120,
+            path: '/',
+            domain: null,
+            secure: env('SESSION_SECURE_COOKIE', false),
+            httpOnly: true,
+            sameSite: 'lax'
+        );
+
         return response()->json([
             'user' => $this->formatUser($user),
-            'token' => $token,
+        ])->withCookie($cookie);
+    }
+
+    public function google(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'access_token' => ['required', 'string', 'max:4096'],
         ]);
+
+        $clientId = config('services.google.client_id');
+        if (! $clientId) {
+            return response()->json([
+                'message' => 'Google sign-in is not configured on this server.',
+            ], 503);
+        }
+
+        try {
+            $response = Http::timeout(15)->acceptJson()->get('https://oauth2.googleapis.com/tokeninfo', [
+                'access_token' => $validated['access_token'],
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'message' => 'Unable to verify Google sign-in right now. Please try again.',
+            ], 502);
+        }
+
+        if (! $response->successful()) {
+            return response()->json([
+                'message' => 'Google sign-in token is invalid or expired. Please try again.',
+            ], 401);
+        }
+
+        $tokenInfo = $response->json();
+        $audience = $tokenInfo['aud'] ?? null;
+
+        if (! is_string($audience) || ! hash_equals($clientId, $audience)) {
+            return response()->json([
+                'message' => 'Google sign-in was issued for a different application.',
+            ], 401);
+        }
+
+        $email = strtolower(trim((string) ($tokenInfo['email'] ?? '')));
+        $emailVerified = filter_var($tokenInfo['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        if ($email === '' || ! $emailVerified || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json([
+                'message' => 'Your Google account email address is not verified.',
+            ], 422);
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if (! $user) {
+            $user = User::create([
+                'name' => trim((string) ($tokenInfo['name'] ?? '')) ?: Str::before($email, '@'),
+                'email' => $email,
+                'password' => Hash::make(Str::random(48)),
+                'email_verified_at' => now(),
+            ]);
+        } elseif (! $user->email_verified_at) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        UserPreference::firstOrCreate(['user_id' => $user->id]);
+
+        $token = $user->createToken('web')->plainTextToken;
+
+        $cookie = cookie(
+            'trendshift_auth_token',
+            $token,
+            minutes: 120,
+            path: '/',
+            domain: null,
+            secure: env('SESSION_SECURE_COOKIE', false),
+            httpOnly: true,
+            sameSite: 'lax'
+        );
+
+        return response()->json([
+            'user' => $this->formatUser($user),
+        ])->withCookie($cookie);
     }
 
     public function logout(Request $request): JsonResponse
     {
         $request->user()?->currentAccessToken()?->delete();
 
-        return response()->json(['message' => 'Logged out']);
+        $cookie = cookie()->forget('trendshift_auth_token');
+
+        return response()->json(['message' => 'Logged out'])->withCookie($cookie);
     }
 
     public function me(Request $request): JsonResponse
@@ -115,6 +220,7 @@ class AuthController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'is_admin' => $user->isAdmin(),
             'created_at' => $user->created_at?->toIso8601String(),
         ];
     }

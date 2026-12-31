@@ -15,6 +15,7 @@ import { ActivityChart } from "./ActivityChart";
 import { RepoDetailActions } from "./RepoDetailActions";
 import { RepoMentions } from "./RepoMentions";
 import { RelativeTime } from "./RelativeTime";
+import { RepoSecurityScanControl } from "./RepoSecurityScanControl";
 import { SignalFeaturedStrip } from "./SignalFeaturedStrip";
 
 const GITHUB_ICON_PATH =
@@ -63,6 +64,11 @@ export function RepoDetailView({ detail }: { detail: RepoDetailData }) {
                 </div>
                 <RepoDetailActions repo={repo} />
               </div>
+
+              <RepoSecurityScanControl
+                repositoryId={repo.id}
+                repositoryFullName={repo.fullName}
+              />
 
               <div className="mt-5">
                 <div className="grid grid-cols-2 items-center gap-4 text-xs md:grid-cols-3 lg:flex lg:flex-wrap 2xl:grid-cols-1">
@@ -127,7 +133,7 @@ export function RepoDetailView({ detail }: { detail: RepoDetailData }) {
         data-band-tone="tinted"
         className="group/band border-border/70 bg-accent/50 border-y last:border-b-0"
       >
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 max-w-360 group-last/band:pb-28">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 max-w-360 group-last/band:pb-4">
           <SignalFeaturedStrip className="mb-12 hidden lg:block" />
           <div>
             <h2 className="text-title md:text-headline mb-1.5">Momentum</h2>
@@ -163,7 +169,7 @@ export function RepoDetailView({ detail }: { detail: RepoDetailData }) {
         data-band-tone="pitch"
         className="group/band border-border/70 bg-card border-b"
       >
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 max-w-360 group-last/band:pb-28">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 max-w-360 group-last/band:pb-4">
           <aside aria-label="Trendshift Signal" className="@container">
             <div className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-8">
               <div>
@@ -192,7 +198,7 @@ export function RepoDetailView({ detail }: { detail: RepoDetailData }) {
       </section>
 
       <section className="group/band">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 max-w-360 group-last/band:pb-28">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 max-w-360 group-last/band:pb-4">
           <div>
             <h2 className="text-title md:text-headline mb-1.5">
               Social mentions
@@ -214,7 +220,7 @@ export function RepoDetailView({ detail }: { detail: RepoDetailData }) {
         data-band-tone="tinted"
         className="group/band border-border/70 bg-accent/50 border-y last:border-b-0"
       >
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 max-w-360 group-last/band:pb-28">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 max-w-360 group-last/band:pb-4">
           <div>
             <h2 className="text-title md:text-headline mb-1.5">
               You might also like

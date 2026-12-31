@@ -35,4 +35,4 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
 EXPOSE 3000
 
 # Listen on $PORT when the platform injects one (Render), otherwise default to 3000.
-CMD ["sh", "-c", "APP_PORT=${PORT:-3000}; sed -ri \"s/^Listen 3000$/Listen ${APP_PORT}/\" /etc/apache2/ports.conf; sed -ri \"s/:3000>/:${APP_PORT}>/\" /etc/apache2/sites-available/000-default.conf; exec apache2-foreground"]
+CMD ["sh", "-c", "APP_PORT=${PORT:-3000}; sed -ri \"s/^Listen 3000$/Listen ${APP_PORT}/\" /etc/apache2/ports.conf; sed -ri \"s/:3000>/:${APP_PORT}>/\" /etc/apache2/sites-available/000-default.conf; (while true; do php artisan queue:work database --queue=security --sleep=2 --tries=1 --timeout=180 >> storage/logs/queue.log 2>&1; sleep 2; done) & exec apache2-foreground"]

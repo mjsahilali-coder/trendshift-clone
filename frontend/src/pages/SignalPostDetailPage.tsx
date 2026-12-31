@@ -126,7 +126,7 @@ export default function SignalPostDetailPage() {
 
   return (
     <Shell variant="standalone">
-      <div className="max-w-360 mx-auto px-4 pt-12 pb-28 sm:px-6 sm:pt-16 lg:px-8">
+      <div className="max-w-360 mx-auto px-4 pt-12 pb-4 sm:px-6 sm:pt-16 lg:px-8 lg:pb-6">
         <div className="mx-auto max-w-5xl">
           <div className="flex flex-col gap-12">
             <article>
