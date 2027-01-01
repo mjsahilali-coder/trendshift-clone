@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { authLogout, getAuthUser, toggleUserBookmark, toggleUserLike } from "@/services/api";
+import { setAuthToken } from "@/services/http";
 import type { TrendingRepo } from "@/types/trendshift";
 import { createInitialsAvatarUrl } from "@/lib/avatar";
 
@@ -81,14 +82,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           document.documentElement.classList.add("dark");
         }
 
-        // Restore user session from httpOnly cookie via /auth/me
-        const res = await getAuthUser("");
+        const savedToken = localStorage.getItem("ts_auth_token");
+        if (savedToken) setAuthToken(savedToken);
+
+        let res;
+        try {
+          res = await getAuthUser("");
+        } catch (error) {
+          if (!savedToken) throw error;
+          setAuthToken(null);
+          localStorage.removeItem("ts_auth_token");
+          res = await getAuthUser("");
+        }
         if (!cancelled) {
           setUser({
             username: res.user.name,
             email: res.user.email,
             avatarUrl: createInitialsAvatarUrl(res.user.name),
             provider: "email",
+            token: savedToken ?? undefined,
             isAdmin: Boolean(res.user.is_admin),
           });
         }
@@ -122,8 +134,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
-    if (user?.token) {
-      toggleUserLike(user.token, repoId).catch(() => {});
+    if (user) {
+      toggleUserLike(user.token ?? "", repoId).catch(() => {});
     }
   };
 
@@ -140,8 +152,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
-    if (user?.token) {
-      toggleUserBookmark(user.token, repo.id).catch(() => {});
+    if (user) {
+      toggleUserBookmark(user.token ?? "", repo.id).catch(() => {});
     }
   };
 
@@ -158,8 +170,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = (nextUser: AuthUser) => {
     setUser(nextUser);
+    setAuthToken(nextUser.token ?? null);
     try {
-      // Store user info WITHOUT the token (token is in httpOnly cookie)
+      if (nextUser.token) {
+        localStorage.setItem("ts_auth_token", nextUser.token);
+      } else {
+        localStorage.removeItem("ts_auth_token");
+      }
       localStorage.setItem(
         "ts_user",
         JSON.stringify({
@@ -174,12 +191,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = () => {
-    if (user?.token) {
-      authLogout(user.token).catch(() => {});
+    if (user) {
+      authLogout(user.token ?? "").catch(() => {});
     }
+    setAuthToken(null);
     setUser(null);
     try {
       localStorage.removeItem("ts_user");
+      localStorage.removeItem("ts_auth_token");
     } catch {}
   };
 

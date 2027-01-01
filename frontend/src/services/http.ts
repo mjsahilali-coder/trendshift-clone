@@ -19,6 +19,26 @@ function wakeEndpoint(): string | null {
   return null;
 }
 
+let authToken: string | null = null;
+
+export function setAuthToken(token: string | null): void {
+  authToken = token;
+}
+
+function shouldIncludeCredentials(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const api = new URL(API_BASE_URL, window.location.origin);
+    if (api.origin === window.location.origin) return true;
+    const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
+    return loopback.has(api.hostname) && loopback.has(window.location.hostname);
+  } catch {
+    return false;
+  }
+}
+
+const INCLUDE_CREDENTIALS = shouldIncludeCredentials();
+
 let lastWakeAt = 0;
 
 function triggerWake(): void {
@@ -57,9 +77,7 @@ async function requestWithWake(
   path: string,
   init: RequestInit
 ): Promise<Response> {
-  const method = (init.method || "GET").toUpperCase();
-  const canWaitForWake =
-    wakeEndpoint() !== null && (method === "GET" || method === "HEAD");
+  const canWaitForWake = wakeEndpoint() !== null;
   const startedAt = Date.now();
 
   for (;;) {
@@ -67,16 +85,21 @@ async function requestWithWake(
       throw new DOMException("Aborted", "AbortError");
     }
 
+    const headers = new Headers(init.headers);
+    if (!headers.has("Accept")) headers.set("Accept", "application/json");
+    if (init.body && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    if (authToken && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${authToken}`);
+    }
+
     let response: Response | null = null;
     try {
       response = await fetch(`${API_BASE_URL}${path}`, {
         ...init,
-        credentials: "include",
-        headers: {
-          Accept: "application/json",
-          ...(init.body ? { "Content-Type": "application/json" } : {}),
-          ...(init.headers ?? {}),
-        },
+        credentials: INCLUDE_CREDENTIALS ? "include" : "omit",
+        headers,
       });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
