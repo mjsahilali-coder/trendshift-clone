@@ -18,4 +18,26 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, "/");
+          if (!normalized.includes("node_modules")) return undefined;
+          if (
+            /\/node_modules\/(react|react-dom|scheduler)\//.test(normalized)
+          ) {
+            return "vendor-react";
+          }
+          if (/\/node_modules\/(react-router|react-router-dom)\//.test(normalized)) {
+            return "vendor-router";
+          }
+          if (normalized.includes("/node_modules/lucide-react/")) {
+            return "vendor-icons";
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });
