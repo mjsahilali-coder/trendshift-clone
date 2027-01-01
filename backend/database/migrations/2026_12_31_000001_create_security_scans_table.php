@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('security_scans')) {
+            return;
+        }
+
         Schema::create('security_scans', function (Blueprint $table) {
             $table->id();
             $table->string('repository_id', 191)->index();

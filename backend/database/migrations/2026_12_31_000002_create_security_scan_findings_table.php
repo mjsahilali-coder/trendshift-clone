@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('security_scan_findings')) {
+            return;
+        }
+
         Schema::create('security_scan_findings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('security_scan_id')->constrained('security_scans')->cascadeOnDelete();
