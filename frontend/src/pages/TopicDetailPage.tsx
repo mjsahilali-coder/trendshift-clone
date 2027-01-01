@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Hash } from "lucide-react";
 import { Link } from "@/components/AppLink";
 import { Shell } from "@/components/Shell";
 import { RepoCard } from "@/components/RepoCard";
@@ -40,20 +40,32 @@ export default function TopicDetailPage() {
   return (
     <Shell>
       {data ? (
-        <div className="animate-fade-in">
-          <section className="mb-12">
-            <div className="bg-card text-card-foreground border-border overflow-hidden rounded-lg border">
-              <div>
-                <div className="flex items-start justify-between gap-4 p-4">
-                  <div>
-                    <h1 className="text-title md:text-headline mb-1.5">
+        <div className="animate-fade-in flex flex-col gap-8">
+          <section className="mb-0">
+            <div className="border-border/70 bg-card text-card-foreground overflow-hidden rounded-[1.75rem] border shadow-[0_1px_2px_hsl(var(--scrim)/0.03),0_32px_80px_-56px_hsl(var(--scrim)/0.45)]">
+              <div className="hero-mesh border-border/60 relative overflow-hidden border-b px-5 py-6 sm:px-7 sm:py-8">
+                <div
+                  aria-hidden="true"
+                  className="bg-primary/10 pointer-events-none absolute -top-24 -right-16 size-56 rounded-full blur-3xl"
+                />
+                <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="border-primary/20 bg-card/75 text-primary mb-3.5 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase shadow-sm backdrop-blur">
+                      <Hash className="size-3.5" />
+                      Topic
+                    </div>
+                    <h1 className="text-3xl leading-[1.08] font-bold tracking-[-0.045em] break-words sm:text-4xl">
                       {label}
                     </h1>
+                    <p className="text-muted-foreground mt-2.5 text-sm leading-6 sm:text-[15px]">
+                      Trending open-source repositories tagged with{" "}
+                      <span className="text-primary font-medium">#{slug}</span>
+                    </p>
                   </div>
-                  <div className="shrink-0">
+                  <div className="flex shrink-0 items-center gap-2">
                     <Link
                       href="/topics"
-                      className="text-muted-foreground hover:text-primary focus-ring inline-flex items-center gap-1 rounded-sm text-xs font-medium outline-none"
+                      className="btn-ghost focus-ring h-9 rounded-xl px-3.5 text-xs outline-none"
                     >
                       <ArrowLeft className="size-3.5" />
                       All topics
@@ -62,33 +74,39 @@ export default function TopicDetailPage() {
                 </div>
               </div>
 
-              <div className="divide-border divide-y">
+              <div className="bg-resting/25 p-3 sm:p-4">
                 {repos.length === 0 ? (
-                  <div className="text-muted-foreground px-4 py-12 text-center text-sm">
+                  <div className="text-muted-foreground rounded-2xl border border-dashed border-border/80 bg-card/50 px-4 py-14 text-center text-sm">
                     No repositories found for this topic right now.
                   </div>
                 ) : (
-                  repos.map((repo) => (
-                    <RepoCard
-                      key={`${repo.id}-${repo.fullName}`}
-                      repo={repo}
-                      showRank={false}
-                      showGained={false}
-                    />
-                  ))
+                  <div className="flex flex-col gap-3">
+                    {repos.map((repo) => (
+                      <RepoCard
+                        key={`${repo.id}-${repo.fullName}`}
+                        repo={repo}
+                        showRank={false}
+                        showGained={false}
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
           </section>
 
           <section className="mb-0">
-            <h2 className="text-title md:text-headline mb-1.5">Other topics</h2>
-            <p className="text-muted-foreground text-sm">
-              Browse other topics on Trendshift
-            </p>
-            <div className="mt-4">
-              <TopicDirectory topics={topics} excludeSlug={slug} />
+            <div className="mb-4 flex items-end justify-between gap-4 px-1">
+              <div>
+                <h2 className="text-2xl leading-tight font-bold tracking-[-0.035em]">
+                  Other topics
+                </h2>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Browse other topics on Trendshift
+                </p>
+              </div>
             </div>
+            <TopicDirectory topics={topics} excludeSlug={slug} />
           </section>
         </div>
       ) : loading ? (

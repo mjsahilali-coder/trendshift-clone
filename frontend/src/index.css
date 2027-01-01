@@ -319,8 +319,37 @@
   animation: ts-live-eq 1.1s ease-in-out infinite;
 }
 
+@keyframes ts-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: hsl(var(--resting) / 0.85);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--card) / 0.8),
+    transparent
+  );
+  animation: ts-shimmer 1.5s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live-eq-bar {
+    animation: none;
+  }
+  .skeleton::after {
     animation: none;
   }
   html {

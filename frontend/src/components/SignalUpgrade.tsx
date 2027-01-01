@@ -7,7 +7,7 @@ export function SignalUpgrade() {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-band border-border flex flex-col gap-4 border-t px-6 py-5">
+    <div className="border-border/60 bg-resting/30 flex flex-col gap-3.5 border-t px-5 py-5 sm:px-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
           <input
@@ -19,7 +19,7 @@ export function SignalUpgrade() {
           />
           <label
             htmlFor="signal-terms-checkbox"
-            className="text-muted-foreground cursor-pointer text-sm leading-relaxed"
+            className="text-muted-foreground cursor-pointer text-[13px] leading-relaxed"
           >
             I understand the{" "}
             <Link
@@ -41,7 +41,7 @@ export function SignalUpgrade() {
           type="button"
           disabled={!agreed}
           onClick={() => navigate("/login")}
-          className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-md px-6 text-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50"
+          className="btn-primary focus-ring h-11 w-full shrink-0 rounded-xl px-6 text-sm whitespace-nowrap outline-none disabled:pointer-events-none disabled:border disabled:border-border/70 disabled:bg-resting disabled:bg-none disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none"
         >
           Upgrade to Signal
         </button>

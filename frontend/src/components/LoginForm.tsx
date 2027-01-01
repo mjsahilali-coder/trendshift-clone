@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useNavigate } from "react-router-dom";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Bot, Loader2, Radio, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import { createInitialsAvatarUrl } from "@/lib/avatar";
 import { authGoogle, authLogin, authRegister } from "@/services/api";
 import { useAppState } from "./AppStateProvider";
+import { TrendshiftLogoIcon } from "./Icons";
 
 type GoogleTokenResponse = {
   access_token?: string;
@@ -206,50 +207,152 @@ export function LoginForm() {
   }
 
   return (
-    <div className="bg-field relative flex min-h-screen flex-col">
-      <button
-        type="button"
-        onClick={() => openScanner()}
-        className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring absolute top-4 right-4 z-10 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors"
-      >
-        <ShieldCheck className="size-3.5" />
-        <span className="hidden sm:inline">Security Scan</span>
-        <span className="sm:hidden">Scan</span>
-      </button>
-      <div className="flex flex-1 justify-center px-4 pt-[12vh]">
-        <div className="w-full max-w-sm">
-          <div className="mb-2 w-36">
-            <Link href="/" aria-label="Trendshift home">
-              <img
-                src="/trendshift-logo.svg"
-                alt="Trendshift"
-                width={160}
-                height={64}
-                className="h-auto w-36 dark:invert dark:hue-rotate-180"
-              />
-            </Link>
-          </div>
-          <div className="mb-6">
-            <h1 className="text-display text-balance">
-              Discover trends that matter
+    <div className="relative flex min-h-screen flex-col overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-primary/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 -right-24 size-80 rounded-full bg-amber-300/20 blur-3xl"
+      />
+
+      <div className="relative z-10 flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
+        <Link
+          href="/"
+          aria-label="Trendshift home"
+          className="group inline-flex items-center gap-2.5"
+        >
+          <span className="from-primary relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-gradient-to-br via-emerald-600 to-emerald-700 text-white shadow-[0_12px_26px_-14px_hsl(var(--primary)/0.85)] transition-transform group-hover:scale-[1.04]">
+            <TrendshiftLogoIcon className="size-6" />
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-amber-300"
+            />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[1.65rem] leading-none tracking-[-0.01em]">
+              Trendshift
+            </span>
+            <span className="text-muted-foreground mt-1 text-[8px] font-bold tracking-[0.22em] uppercase">
+              Open source radar
+            </span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => openScanner()}
+          className="focus-ring relative inline-flex h-9 items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#f59e0b,#ea580c_55%,#e11d48)] px-3.5 text-xs font-bold whitespace-nowrap text-white shadow-[0_10px_24px_-12px_rgba(234,88,12,0.8)] transition-all outline-none hover:-translate-y-0.5 hover:brightness-105"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.28),transparent_45%)]"
+          />
+          <ShieldCheck className="relative size-3.5" />
+          <span className="relative">
+            <span className="hidden sm:inline">Security Scan</span>
+            <span className="sm:hidden">Scan</span>
+          </span>
+        </button>
+      </div>
+
+      <main className="relative z-10 mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-12 lg:py-10">
+        <section className="relative hidden overflow-hidden rounded-[2rem] bg-[linear-gradient(150deg,#0d2118,#143425_55%,#1b4630)] p-9 text-white shadow-[0_36px_80px_-44px_rgba(6,43,26,0.9)] lg:block xl:p-11">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-emerald-300/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-amber-300/15 blur-3xl"
+          />
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/6 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-emerald-100/85 uppercase backdrop-blur">
+              <Sparkles className="size-3.5" />
+              Trendshift Signal
+            </span>
+            <h1 className="mt-6 text-4xl leading-[1.06] font-bold tracking-[-0.04em] text-balance xl:text-[2.9rem]">
+              Discover trends{" "}
+              <span className="font-display font-normal text-emerald-300 italic">
+                that matter
+              </span>
             </h1>
-            <p className="text-muted-foreground mt-2 text-sm">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65">
+              A signal layer for building your own open-source trend analysis —
+              live rankings, mentions radar and an AI assistant in one place.
+            </p>
+
+            <ul className="mt-8 flex flex-col gap-4">
+              <li className="flex items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/8 text-emerald-200">
+                  <TrendingUp className="size-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">Live momentum ranking</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-white/55">
+                    Daily, weekly, monthly and yearly GitHub trends in one feed
+                  </p>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/8 text-amber-200">
+                  <Radio className="size-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">Mentions radar</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-white/55">
+                    Follow what builders are saying on X, Reddit and Hacker News
+                  </p>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/8 text-emerald-200">
+                  <Bot className="size-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">AI assistant built in</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-white/55">
+                    Ask for repos, topics or stats without leaving the feed
+                  </p>
+                </div>
+              </li>
+            </ul>
+
+            <div className="mt-9 flex items-center gap-2 text-[11px] font-medium text-emerald-100/70">
+              <span className="relative flex size-1.5">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-300/60" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-300" />
+              </span>
+              Live momentum, updated continuously
+            </div>
+          </div>
+        </section>
+
+        <section className="w-full">
+          <div className="mb-6 lg:hidden">
+            <h1 className="text-3xl leading-[1.08] font-bold tracking-[-0.04em] text-balance">
+              Discover trends{" "}
+              <span className="font-display text-primary font-normal italic">
+                that matter
+              </span>
+            </h1>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
               A signal layer for building your own open-source trend analysis
             </p>
           </div>
 
-          <div className="bg-card text-card-foreground ring-ring/5 rounded-xl border shadow-none ring-8">
-            <div className="p-8">
-              <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
+          <div className="surface-card bg-card overflow-hidden rounded-[1.75rem] shadow-[0_1px_2px_hsl(var(--scrim)/0.04),0_32px_80px_-48px_hsl(var(--scrim)/0.4)]">
+            <div className="p-6 sm:p-7">
+              <div className="bg-resting mb-5 grid grid-cols-2 gap-1 rounded-2xl p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthMode("login");
                     setError(null);
                   }}
-                  className={`rounded-md py-1.5 font-medium transition-colors ${
+                  className={`h-9 rounded-xl font-semibold transition-all ${
                     authMode === "login"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-card text-foreground shadow-segment-thumb"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -261,9 +364,9 @@ export function LoginForm() {
                     setAuthMode("register");
                     setError(null);
                   }}
-                  className={`rounded-md py-1.5 font-medium transition-colors ${
+                  className={`h-9 rounded-xl font-semibold transition-all ${
                     authMode === "register"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-card text-foreground shadow-segment-thumb"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -275,7 +378,7 @@ export function LoginForm() {
                   {authMode === "register" && (
                     <div className="grid gap-1.5">
                       <label
-                        className="text-sm leading-none font-medium"
+                        className="text-foreground/80 text-xs font-semibold"
                         htmlFor="name"
                       >
                         Name
@@ -289,13 +392,13 @@ export function LoginForm() {
                         placeholder="Your full name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none md:text-sm"
+                        className="focus-ring border-border/70 bg-background/70 text-foreground placeholder:text-muted-foreground/70 h-11 w-full rounded-xl border px-3.5 text-sm transition-colors outline-none focus:border-primary/45"
                       />
                     </div>
                   )}
                   <div className="grid gap-1.5">
                     <label
-                      className="text-sm leading-none font-medium"
+                      className="text-foreground/80 text-xs font-semibold"
                       htmlFor="email"
                     >
                       Email
@@ -309,12 +412,12 @@ export function LoginForm() {
                       placeholder="Your email address"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none file:border-0 file:bg-transparent file:text-sm file:font-medium md:text-sm"
+                      className="focus-ring border-border/70 bg-background/70 text-foreground placeholder:text-muted-foreground/70 h-11 w-full rounded-xl border px-3.5 text-sm transition-colors outline-none focus:border-primary/45"
                     />
                   </div>
                   <div className="grid gap-1.5">
                     <label
-                      className="text-sm leading-none font-medium"
+                      className="text-foreground/80 text-xs font-semibold"
                       htmlFor="password"
                     >
                       Password
@@ -331,13 +434,13 @@ export function LoginForm() {
                       placeholder="Minimum 8 characters"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none md:text-sm"
+                      className="focus-ring border-border/70 bg-background/70 text-foreground placeholder:text-muted-foreground/70 h-11 w-full rounded-xl border px-3.5 text-sm transition-colors outline-none focus:border-primary/45"
                     />
                   </div>
                   {authMode === "register" && (
                     <div className="grid gap-1.5">
                       <label
-                        className="text-sm leading-none font-medium"
+                        className="text-foreground/80 text-xs font-semibold"
                         htmlFor="password_confirmation"
                       >
                         Confirm password
@@ -352,12 +455,15 @@ export function LoginForm() {
                         placeholder="Repeat password"
                         value={passwordConfirm}
                         onChange={(e) => setPasswordConfirm(e.target.value)}
-                        className="focus-ring border-border placeholder:text-muted-foreground flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-none transition-colors outline-none md:text-sm"
+                        className="focus-ring border-border/70 bg-background/70 text-foreground placeholder:text-muted-foreground/70 h-11 w-full rounded-xl border px-3.5 text-sm transition-colors outline-none focus:border-primary/45"
                       />
                     </div>
                   )}
                   {error && (
-                    <p className="text-xs text-red-500" role="alert">
+                    <p
+                      className="rounded-xl border border-red-500/25 bg-red-500/8 px-3 py-2.5 text-xs font-medium text-red-600 dark:text-red-300"
+                      role="alert"
+                    >
                       {error}
                     </p>
                   )}
@@ -365,7 +471,7 @@ export function LoginForm() {
                     data-slot="button"
                     type="submit"
                     disabled={submitting}
-                    className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50"
+                    className="btn-primary focus-ring mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm outline-none disabled:pointer-events-none disabled:opacity-50"
                   >
                     {submitting && <Loader2 className="size-4 animate-spin" />}
                     <span>
@@ -380,29 +486,25 @@ export function LoginForm() {
                   </button>
                 </div>
 
-                <div className="my-3.5 flex items-center gap-3">
-                  <div
-                    role="none"
-                    className="bg-border h-[1px] w-full flex-1"
-                  />
-                  <span className="text-muted-foreground text-xs">or</span>
-                  <div
-                    role="none"
-                    className="bg-border h-[1px] w-full flex-1"
-                  />
+                <div className="my-4 flex items-center gap-3">
+                  <div role="none" className="bg-border h-[1px] w-full flex-1" />
+                  <span className="text-muted-foreground text-[11px] font-medium">
+                    or
+                  </span>
+                  <div role="none" className="bg-border h-[1px] w-full flex-1" />
                 </div>
 
                 <button
                   type="button"
                   onClick={handleGoogle}
                   disabled={submitting}
-                  className="border-border bg-background hover:bg-accent hover:text-accent-foreground focus-ring inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
+                  className="btn-ghost focus-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm outline-none disabled:pointer-events-none disabled:opacity-50"
                 >
                   <GoogleLogo />
                   <span>{submitting ? "Signing in..." : "Continue with Google"}</span>
                 </button>
 
-                <p className="text-muted-foreground mt-6 text-xs">
+                <p className="text-muted-foreground mt-5 text-center text-[11px] leading-relaxed">
                   By continuing, you agree to our{" "}
                   <Link
                     target="_blank"
@@ -410,7 +512,7 @@ export function LoginForm() {
                     className="text-foreground hover:text-primary underline underline-offset-2 transition-colors"
                     href="/tos"
                   >
-                    Terms and Conditions
+                    Terms &amp; Conditions
                   </Link>{" "}
                   and{" "}
                   <Link
@@ -425,21 +527,13 @@ export function LoginForm() {
               </form>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
 
-      <footer className="text-muted-foreground flex flex-col-reverse items-center gap-3 px-6 py-6 sm:flex-row sm:justify-between sm:gap-4">
-        <p className="flex items-center gap-1.5 text-xs">
-          <span>© 2026 Trendshift</span>
-          <span aria-hidden="true">·</span>
-          <span>Built by Julian Li</span>
-          <span aria-hidden="true">❤️</span>
-        </p>
-        <nav className="flex items-center gap-5 text-sm">
-          <Link
-            className="hover:text-foreground transition-colors"
-            href="/tos"
-          >
+      <footer className="text-muted-foreground relative z-10 flex flex-col-reverse items-center gap-2 px-6 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+        <p className="text-xs">© 2026 Trendshift. Built for builders.</p>
+        <nav className="flex items-center gap-5 text-xs font-medium">
+          <Link className="hover:text-foreground transition-colors" href="/tos">
             Terms and conditions
           </Link>
           <Link

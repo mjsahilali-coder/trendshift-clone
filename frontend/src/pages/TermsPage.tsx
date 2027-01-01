@@ -5,26 +5,26 @@ export default function TermsPage() {
   useDocumentTitle("Terms and Conditions | Trendshift");
   return (
     <Shell variant="standalone">
-      <div className="max-w-360 mx-auto px-4 pt-12 pb-4 sm:px-6 sm:pt-16 lg:px-8 lg:pb-6">
+      <div className="max-w-360 animate-fade-in mx-auto px-4 pt-8 pb-4 sm:px-6 sm:pt-12 lg:px-8 lg:pb-6">
         <div className="mx-auto max-w-5xl">
-          <div className="flex max-w-3xl flex-col gap-12">
+          <div className="border-border/70 bg-card text-card-foreground max-w-3xl rounded-[1.75rem] border px-5 py-8 shadow-[0_1px_2px_hsl(var(--scrim)/0.03),0_28px_64px_-52px_hsl(var(--scrim)/0.42)] sm:px-10 sm:py-10">
+            <div className="flex flex-col gap-10">
             <header>
-              <h1 className="text-display">
-                Terms and Conditions for Trendshift
-              </h1>
-              <p className="text-muted-foreground mt-6 text-sm">
+              <div className="border-primary/20 bg-primary/[0.06] text-primary mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase">Legal · Terms</div>
+              <h1 className="text-3xl leading-[1.08] font-bold tracking-[-0.04em] text-balance sm:text-4xl">Terms and Conditions for Trendshift</h1>
+              <p className="text-muted-foreground border-border/70 bg-resting/30 mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium">
                 <span className="font-bold">Effective date:</span> July 19, 2026
               </p>
-              <div className="mt-6">
+              <div className="text-muted-foreground mt-4 text-[15px] leading-7">
                 Welcome to Trendshift (https://trendshift.io). By using our
                 website and services, you agree to comply with the following
                 terms.
               </div>
             </header>
 
-            <div className="flex flex-col gap-12">
+            <div className="flex flex-col gap-8">
               <article>
-                <h2 className="text-title md:text-headline">Overview</h2>
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Overview</h2>
                 <p className="text-muted-foreground mt-3 leading-7">
                   Trendshift is a platform that tracks and showcases trending
                   GitHub repositories and developers. These Terms and Conditions
@@ -33,7 +33,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">Accounts</h2>
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Accounts</h2>
                 <p className="text-muted-foreground mt-3 leading-7">
                   When you create an account on Trendshift, you sign in with a
                   one-time code sent to your email, or with your Google account.
@@ -46,7 +46,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">Acceptable use</h2>
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Acceptable use</h2>
                 <p className="text-muted-foreground mt-3 leading-7">
                   We want Trendshift to be a helpful resource for everyone. When
                   using our platform, please do not:
@@ -63,7 +63,7 @@ export default function TermsPage() {
               </article>
 
               <article id="subscriptions" className="scroll-mt-24">
-                <h2 className="text-title md:text-headline">
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
                   Subscriptions and billing
                 </h2>
                 <p className="text-muted-foreground mt-3 leading-7">
@@ -89,7 +89,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
                   Intellectual property
                 </h2>
                 <p className="text-muted-foreground mt-3 leading-7">
@@ -103,7 +103,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">Third-party data</h2>
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Third-party data</h2>
                 <p className="text-muted-foreground mt-3 leading-7">
                   Trendshift is not affiliated with or endorsed by GitHub.
                   Repository and developer information is sourced from publicly
@@ -114,7 +114,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
                   Disclaimer and limitation of liability
                 </h2>
                 <p className="text-muted-foreground mt-3 leading-7">
@@ -128,7 +128,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
                   Account termination
                 </h2>
                 <p className="text-muted-foreground mt-3 leading-7">
@@ -141,7 +141,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">Changes to terms</h2>
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Changes to terms</h2>
                 <p className="text-muted-foreground mt-3 leading-7">
                   We may update these Terms and Conditions from time to time.
                   When we make changes, we will notify users through the
@@ -151,7 +151,7 @@ export default function TermsPage() {
               </article>
 
               <article>
-                <h2 className="text-title md:text-headline">Contact</h2>
+                <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">Contact</h2>
                 <p className="text-muted-foreground mt-3 leading-7">
                   If you have any questions about these Terms and Conditions,
                   please reach out to us at{" "}
@@ -163,6 +163,7 @@ export default function TermsPage() {
                   </a>
                 </p>
               </article>
+            </div>
             </div>
           </div>
         </div>
