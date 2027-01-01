@@ -32,7 +32,7 @@ export function SignalShareButtons({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Share on X"
-          className="bg-foreground text-background hover:bg-foreground/80 focus-ring inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors [&_svg]:size-3.5 [&_svg]:shrink-0"
+          className="bg-foreground text-background hover:bg-foreground/85 focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold whitespace-nowrap shadow-sm transition-all outline-none hover:-translate-y-px [&_svg]:size-3.5 [&_svg]:shrink-0"
         >
           Share on
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -42,7 +42,7 @@ export function SignalShareButtons({
         <button
           type="button"
           onClick={copyLink}
-          className="border bg-background hover:bg-accent hover:text-accent-foreground dark:border-input focus-ring inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors [&_svg]:size-3.5 [&_svg]:shrink-0"
+          className="btn-ghost focus-ring inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold whitespace-nowrap outline-none [&_svg]:size-3.5 [&_svg]:shrink-0"
         >
           {copied ? (
             <Check className="text-primary" />

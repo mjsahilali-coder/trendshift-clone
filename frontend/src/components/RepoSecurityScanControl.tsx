@@ -13,10 +13,10 @@ import { getRepositorySecurityScan } from "@/services/api";
 import { useAppState } from "./AppStateProvider";
 
 const MAIN_BUTTON_CLASSES =
-  "bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors";
+  "btn-primary focus-ring inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold whitespace-nowrap outline-none";
 
 const SECONDARY_BUTTON_CLASSES =
-  "border-border bg-background text-foreground hover:bg-accent focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium whitespace-nowrap transition-colors";
+  "focus-ring border-border/70 bg-card text-foreground hover:border-primary/35 inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap shadow-sm transition-all outline-none hover:-translate-y-px";
 
 const STATUS_BADGE_CLASSES: Record<SecurityOverallStatus, string> = {
   secure:
@@ -121,7 +121,7 @@ export function RepoSecurityScanControl({
   let statusContent: React.ReactNode;
   if (!payload && loading) {
     statusContent = (
-      <span className="text-muted-foreground border-border bg-resting/60 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs">
+      <span className="text-muted-foreground border-border bg-resting/60 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs">
         <Loader2 className="size-3.5 animate-spin" />
         Checking scan status…
       </span>
@@ -130,14 +130,14 @@ export function RepoSecurityScanControl({
     statusContent = (
       <span
         title={error}
-        className="text-muted-foreground border-border bg-resting/60 inline-flex items-center rounded-md border px-2.5 py-1.5 text-xs"
+        className="text-muted-foreground border-border bg-resting/60 inline-flex items-center rounded-full border px-2.5 py-1.5 text-xs"
       >
         Status unavailable
       </span>
     );
   } else if (!latest) {
     statusContent = (
-      <span className="text-muted-foreground border-border bg-resting/60 inline-flex items-center rounded-md border px-2.5 py-1.5 text-xs">
+      <span className="text-muted-foreground border-border bg-resting/60 inline-flex items-center rounded-full border px-2.5 py-1.5 text-xs">
         Not scanned yet
       </span>
     );
@@ -147,7 +147,7 @@ export function RepoSecurityScanControl({
         <span
           role="status"
           aria-live="polite"
-          className="border-primary/35 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium"
+          className="border-primary/35 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium"
         >
           <Loader2 className="size-3.5 animate-spin" />
           {latest.status === "running" ? "Scanning…" : "Scan queued"}
@@ -181,7 +181,7 @@ export function RepoSecurityScanControl({
         <span
           role="status"
           aria-live="polite"
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium ${
             STATUS_BADGE_CLASSES[overall]
           }`}
         >

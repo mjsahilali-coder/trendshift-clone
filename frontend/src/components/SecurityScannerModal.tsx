@@ -255,7 +255,7 @@ function FindingCard({ finding }: { finding: SecurityFinding }) {
 
   return (
     <article
-      className={`bg-card border-border rounded-xl border border-l-4 p-4 shadow-xs sm:p-5 ${meta.stripe}`}
+      className={`bg-card border-border rounded-2xl border border-l-4 p-4 shadow-xs sm:p-5 ${meta.stripe}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         <SeverityBadge severity={finding.severity} />
@@ -273,20 +273,20 @@ function FindingCard({ finding }: { finding: SecurityFinding }) {
       {(location || finding.package_name || finding.vulnerability_id) && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
           {location && (
-            <span className="bg-resting text-foreground inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 font-mono break-all">
+            <span className="bg-resting text-foreground inline-flex max-w-full items-center gap-1.5 rounded-xl px-2 py-1 font-mono break-all">
               <FileCode2 className="size-3.5 shrink-0" />
               {location}
             </span>
           )}
           {finding.package_name && (
-            <span className="bg-resting text-foreground inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono">
+            <span className="bg-resting text-foreground inline-flex items-center gap-1.5 rounded-xl px-2 py-1 font-mono">
               <Package className="size-3.5 shrink-0" />
               {finding.package_name}
               {finding.package_version ? `@${finding.package_version}` : ""}
             </span>
           )}
           {finding.vulnerability_id && (
-            <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-1 font-mono font-semibold text-sky-700 dark:text-sky-300">
+            <span className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-2 py-1 font-mono font-semibold text-sky-700 dark:text-sky-300">
               {finding.vulnerability_id}
             </span>
           )}
@@ -349,7 +349,7 @@ function DifferenceCard({ difference }: { difference: SecurityScanDifference }) 
     difference.resolved_count > 0;
 
   return (
-    <section className="border-border bg-card rounded-xl border p-4 sm:p-5">
+    <section className="border-border bg-card rounded-2xl border p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <RefreshCw className="size-4 text-primary" />
@@ -471,25 +471,25 @@ function ProjectFindingItem({
         <button
           type="button"
           onClick={() => onOpen(finding)}
-          className="bg-primary/10 text-primary hover:bg-primary/15 inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 font-mono font-semibold transition-colors"
+          className="bg-primary/10 text-primary hover:bg-primary/15 inline-flex max-w-full items-center gap-1.5 rounded-xl px-2 py-1 font-mono font-semibold transition-colors"
         >
           {finding.repository_full_name}
         </button>
         {location && (
-          <span className="bg-resting text-foreground inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 font-mono break-all">
+          <span className="bg-resting text-foreground inline-flex max-w-full items-center gap-1.5 rounded-xl px-2 py-1 font-mono break-all">
             <FileCode2 className="size-3.5 shrink-0" />
             {location}
           </span>
         )}
         {finding.package_name && (
-          <span className="bg-resting text-foreground inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono">
+          <span className="bg-resting text-foreground inline-flex items-center gap-1.5 rounded-xl px-2 py-1 font-mono">
             <Package className="size-3.5 shrink-0" />
             {finding.package_name}
             {finding.package_version ? `@${finding.package_version}` : ""}
           </span>
         )}
         {finding.vulnerability_id && (
-          <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-1 font-mono font-semibold text-sky-700 dark:text-sky-300">
+          <span className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-2 py-1 font-mono font-semibold text-sky-700 dark:text-sky-300">
             {finding.vulnerability_id}
           </span>
         )}
@@ -506,7 +506,7 @@ function ProjectFindingItem({
       </p>
 
       {finding.evidence_redacted && (
-        <p className="text-muted-foreground bg-resting/70 mt-2 rounded-md px-2.5 py-1.5 font-mono text-[11px] break-words">
+        <p className="text-muted-foreground bg-resting/70 mt-2 rounded-xl px-2.5 py-1.5 font-mono text-[11px] break-words">
           Evidence — {finding.evidence_redacted}
         </p>
       )}
@@ -638,7 +638,7 @@ function GlobalScanOverview({
 
   return (
     <div className="space-y-4">
-      <section className="border-border bg-card relative overflow-hidden rounded-xl border p-5 sm:p-6">
+      <section className="border-border bg-card relative overflow-hidden rounded-2xl border p-5 sm:p-6">
         <div className="from-primary/12 pointer-events-none absolute inset-0 bg-gradient-to-br via-transparent to-emerald-500/10" />
         <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
@@ -662,7 +662,7 @@ function GlobalScanOverview({
               type="button"
               onClick={onStartAll}
               disabled={startingAll || loading || !overview || isActive}
-              className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60"
+              className="btn-primary focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60"
             >
               {startingAll || isActive ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -679,7 +679,7 @@ function GlobalScanOverview({
               type="button"
               onClick={onRetry}
               disabled={loading}
-              className="border-border bg-background text-foreground hover:bg-accent focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-60"
+              className="btn-ghost focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-60"
             >
               <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
               Refresh status
@@ -719,7 +719,7 @@ function GlobalScanOverview({
       {error && (
         <div
           role="alert"
-          className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/8 p-3 text-sm text-red-700 dark:text-red-300"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/8 p-3 text-sm text-red-700 dark:text-red-300"
         >
           <p className="flex min-w-0 flex-1 items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -729,7 +729,7 @@ function GlobalScanOverview({
             type="button"
             onClick={onRetry}
             disabled={loading}
-            className="border-red-500/30 bg-background/70 hover:bg-background focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors disabled:opacity-60"
+            className="focus-ring border-red-500/30 bg-background/70 hover:bg-background inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -779,7 +779,7 @@ function GlobalScanOverview({
             },
             { label: "Average score", value: summary.average_score ?? "—" },
           ].map((item) => (
-            <div key={item.label} className="border-border bg-card rounded-xl border p-3.5">
+            <div key={item.label} className="border-border bg-card rounded-2xl border p-3.5">
               <p className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">
                 {item.label}
               </p>
@@ -792,7 +792,7 @@ function GlobalScanOverview({
       )}
 
       {overview && (
-        <section className="border-border bg-card rounded-xl border">
+        <section className="border-border bg-card rounded-2xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
             <div>
               <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -825,7 +825,7 @@ function GlobalScanOverview({
                     key={severity}
                     type="button"
                     onClick={() => setFindingsSeverity(severity)}
-                    className={`focus-ring inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors ${
+                    className={`focus-ring inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
                       active
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -855,7 +855,7 @@ function GlobalScanOverview({
                 onChange={(event) => setFindingsSearchInput(event.target.value)}
                 placeholder="Search findings, repos, files, packages..."
                 aria-label="Search project scan findings"
-                className="focus-ring border-border bg-background text-foreground placeholder:text-muted-foreground flex h-8 w-full rounded-md border pr-3 pl-8 text-xs outline-none"
+                className="focus-ring border-border bg-background text-foreground placeholder:text-muted-foreground flex h-8 w-full rounded-xl border pr-3 pl-8 text-xs outline-none"
               />
             </div>
           </div>
@@ -872,7 +872,7 @@ function GlobalScanOverview({
                   setFindingsError(null);
                   setFindingsRetryKey((key) => key + 1);
                 }}
-                className="border-red-500/30 bg-background hover:bg-accent inline-flex h-7 items-center gap-1 rounded-md border px-2 font-medium"
+                className="border-red-500/30 bg-background hover:bg-accent inline-flex h-7 items-center gap-1 rounded-xl border px-2 font-medium"
               >
                 <RefreshCw className="size-3" />
                 Retry
@@ -882,9 +882,9 @@ function GlobalScanOverview({
 
           {findingsLoading && projectFindings.length === 0 ? (
             <div className="space-y-3 p-4 sm:p-5" aria-hidden>
-              <div className="bg-resting h-16 animate-pulse rounded-lg" />
-              <div className="bg-resting h-16 animate-pulse rounded-lg" />
-              <div className="bg-resting h-16 animate-pulse rounded-lg" />
+              <div className="skeleton h-16 rounded-xl" />
+              <div className="skeleton h-16 rounded-xl" />
+              <div className="skeleton h-16 rounded-xl" />
             </div>
           ) : projectFindings.length === 0 ? (
             <p className="text-muted-foreground px-4 py-8 text-center text-sm">
@@ -919,7 +919,7 @@ function GlobalScanOverview({
                   type="button"
                   onClick={() => void handleLoadMoreFindings()}
                   disabled={findingsMoreLoading || findingsLoading}
-                  className="border-border bg-background text-foreground hover:bg-accent focus-ring inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors disabled:opacity-60"
+                  className="btn-ghost focus-ring inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors disabled:opacity-60"
                 >
                   {findingsMoreLoading && <Loader2 className="size-3.5 animate-spin" />}
                   {findingsMoreLoading ? "Loading..." : "Load more findings"}
@@ -931,7 +931,7 @@ function GlobalScanOverview({
       )}
 
       {overview && overview.recent_scans.length > 0 && (
-        <section className="border-border bg-card rounded-xl border">
+        <section className="border-border bg-card rounded-2xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <History className="size-4 text-primary" />
@@ -1028,7 +1028,7 @@ function GlobalScanOverview({
       )}
 
       {overview && (
-        <section className="border-border bg-card rounded-xl border">
+        <section className="border-border bg-card rounded-2xl border">
           <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
             <h3 className="text-sm font-semibold">
               All repositories ({overview.repositories.length})
@@ -1549,11 +1549,11 @@ export function SecurityScannerModal() {
         aria-modal="true"
         aria-label="Repository Security Scanner"
         tabIndex={-1}
-        className="bg-field shadow-overlay animate-modal-in border-border relative flex h-[96dvh] max-h-[96dvh] w-[calc(100vw-0.5rem)] flex-col overflow-hidden rounded-xl border outline-none sm:h-[92vh] sm:max-h-[92vh] sm:w-[94vw] md:w-[92vw] md:max-w-[1520px]"
+        className="bg-field shadow-overlay animate-modal-in border-border relative flex h-[96dvh] max-h-[96dvh] w-[calc(100vw-0.5rem)] flex-col overflow-hidden rounded-[1.75rem] border outline-none sm:h-[92vh] sm:max-h-[92vh] sm:w-[94vw] md:w-[92vw] md:max-w-[1520px]"
       >
         <header className="bg-field/95 border-border/70 relative z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b px-3 backdrop-blur sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="from-primary to-primary/70 flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm">
+            <span className="from-primary to-primary/70 flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-[0_10px_22px_-12px_hsl(var(--primary)/0.9)]">
               <ShieldCheck className="size-4.5" />
             </span>
             <div className="min-w-0">
@@ -1566,13 +1566,13 @@ export function SecurityScannerModal() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="text-muted-foreground hidden font-mono text-[11px] sm:inline">ESC</span>
+            <span className="border-border/70 bg-card text-muted-foreground hidden rounded-full border px-2 py-0.5 font-mono text-[10px] sm:inline">ESC</span>
             <button
               ref={closeButtonRef}
               type="button"
               onClick={closeScanner}
               aria-label="Close security scanner"
-              className="focus-ring text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 items-center justify-center rounded-md transition-colors outline-none"
+              className="focus-ring text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 items-center justify-center rounded-xl transition-colors outline-none"
             >
               <X className="size-4" />
             </button>
@@ -1583,7 +1583,7 @@ export function SecurityScannerModal() {
           <div className="mx-auto max-w-[1400px] space-y-4 px-3 py-4 sm:px-5 sm:py-5">
             <form
               onSubmit={handleSubmit}
-              className="border-border bg-card flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center"
+              className="border-border bg-card flex flex-col gap-2 rounded-2xl border p-3 sm:flex-row sm:items-center"
             >
               <div className="relative min-w-0 flex-1">
                 <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
@@ -1595,13 +1595,13 @@ export function SecurityScannerModal() {
                   aria-label="Repository to scan"
                   spellCheck={false}
                   autoComplete="off"
-                  className="focus-ring border-border bg-background text-foreground placeholder:text-muted-foreground flex h-10 w-full rounded-md border pr-3 pl-9 text-sm outline-none"
+                  className="focus-ring border-border bg-background text-foreground placeholder:text-muted-foreground flex h-10 w-full rounded-xl border pr-3 pl-9 text-sm outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting || loading}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60"
+                className="btn-primary focus-ring inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -1619,7 +1619,7 @@ export function SecurityScannerModal() {
             {error && (
               <div
                 role="alert"
-                className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/8 p-3 text-sm text-red-700 dark:text-red-300"
+                className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/8 p-3 text-sm text-red-700 dark:text-red-300"
               >
                 <p className="flex min-w-0 flex-1 items-start gap-2">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -1630,7 +1630,7 @@ export function SecurityScannerModal() {
                     type="button"
                     onClick={() => void loadLatest(activeRepoId)}
                     disabled={loading}
-                    className="border-red-500/30 bg-background/70 hover:bg-background focus-ring inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors disabled:opacity-60"
+                    className="focus-ring border-red-500/30 bg-background/70 hover:bg-background inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors disabled:opacity-60"
                   >
                     {loading ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -1668,7 +1668,7 @@ export function SecurityScannerModal() {
             {activeRepoId && loading && !data && (
               <div className="space-y-4" role="status" aria-live="polite">
                 <span className="sr-only">Loading security scan</span>
-                <div className="border-border bg-card animate-pulse rounded-xl border p-5">
+                <div className="border-border bg-card animate-pulse rounded-2xl border p-5">
                   <div className="flex items-center gap-4">
                     <div className="bg-resting size-28 shrink-0 rounded-full" />
                     <div className="min-w-0 flex-1 space-y-2.5">
@@ -1686,7 +1686,7 @@ export function SecurityScannerModal() {
             )}
 
             {activeRepoId && !data && !loading && !error && (
-              <div className="border-border bg-card flex flex-col items-center justify-center gap-2 rounded-xl border px-4 py-14 text-center">
+              <div className="border-border bg-card flex flex-col items-center justify-center gap-2 rounded-2xl border px-4 py-14 text-center">
                 <Loader2 className="text-primary size-6 animate-spin" />
                 <p className="text-sm font-medium">Preparing scanner…</p>
               </div>
@@ -1696,7 +1696,7 @@ export function SecurityScannerModal() {
               <div
                 role="status"
                 aria-live="polite"
-                className="border-primary/25 bg-card rounded-xl border p-5 sm:p-6"
+                className="border-primary/25 bg-card rounded-2xl border p-5 sm:p-6"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <span className="bg-primary/10 text-primary inline-flex size-12 shrink-0 items-center justify-center rounded-xl">
@@ -1724,7 +1724,7 @@ export function SecurityScannerModal() {
             {activeRepoId && latest?.status === "failed" && !report && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-500/30 bg-red-500/8 p-5 sm:p-6"
+                className="rounded-2xl border border-red-500/30 bg-red-500/8 p-5 sm:p-6"
               >
                 <div className="flex items-start gap-3">
                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-red-600 dark:text-red-400">
@@ -1745,7 +1745,7 @@ export function SecurityScannerModal() {
                       type="button"
                       onClick={() => activeRepoId && void startScan(activeRepoId)}
                       disabled={submitting}
-                      className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring mt-3 inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors disabled:opacity-60"
+                      className="btn-primary focus-ring mt-3 inline-flex h-9 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60"
                     >
                       {submitting ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -1760,7 +1760,7 @@ export function SecurityScannerModal() {
             )}
 
             {activeRepoId && !latest && !submitting && !loading && data && (
-              <div className="border-border bg-card flex flex-col items-center justify-center gap-3 rounded-xl border px-4 py-12 text-center">
+              <div className="border-border bg-card flex flex-col items-center justify-center gap-3 rounded-2xl border px-4 py-12 text-center">
                 <span className="bg-primary/10 text-primary inline-flex size-12 items-center justify-center rounded-xl">
                   <ShieldQuestion className="size-6" />
                 </span>
@@ -1775,7 +1775,7 @@ export function SecurityScannerModal() {
                   type="button"
                   onClick={() => activeRepoId && void startScan(activeRepoId)}
                   disabled={submitting}
-                  className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors disabled:opacity-60"
+                  className="btn-primary focus-ring inline-flex h-9 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60"
                 >
                   <ShieldCheck className="size-4" />
                   Run security scan
@@ -1794,7 +1794,7 @@ export function SecurityScannerModal() {
                     <button
                       type="button"
                       onClick={() => setViewingScan(null)}
-                      className="border-primary/30 bg-background hover:bg-accent focus-ring inline-flex h-7 items-center gap-1 rounded-md border px-2.5 text-xs font-medium"
+                      className="border-primary/30 bg-background hover:bg-accent focus-ring inline-flex h-7 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium"
                     >
                       <ChevronLeft className="size-3.5" />
                       Back to latest
@@ -1803,7 +1803,7 @@ export function SecurityScannerModal() {
                 )}
 
                 <section className="grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-                  <div className="border-border bg-card flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center sm:p-5">
+                  <div className="border-border bg-card flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:p-5">
                     <ScoreRing score={report.score ?? 0} status={reportStatus} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1845,7 +1845,7 @@ export function SecurityScannerModal() {
                     </div>
                   </div>
 
-                  <div className="border-border bg-card rounded-xl border p-4 sm:p-5">
+                  <div className="border-border bg-card rounded-2xl border p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-sm font-semibold">Findings breakdown</h3>
                       <span className="text-muted-foreground text-xs">
@@ -1908,7 +1908,7 @@ export function SecurityScannerModal() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="border-border bg-background flex items-center gap-1 rounded-md border p-1">
+                      <div className="border-border bg-background flex items-center gap-1 rounded-xl border p-1">
                         {(["all", "confirmed", "potential"] as const).map((confidence) => (
                           <button
                             key={confidence}
@@ -1935,7 +1935,7 @@ export function SecurityScannerModal() {
                         onChange={(event) =>
                           setSeverityFilter(event.target.value as "all" | SecuritySeverity)
                         }
-                        className="focus-ring border-border bg-background text-foreground h-8 rounded-md border px-2 text-xs outline-none"
+                        className="focus-ring border-border bg-background text-foreground h-8 rounded-xl border px-2 text-xs outline-none"
                       >
                         <option value="all">All severities</option>
                         {SEVERITY_ORDER.map((severity) => (
@@ -1948,7 +1948,7 @@ export function SecurityScannerModal() {
                   </div>
 
                   {findings.length === 0 ? (
-                    <div className="border-border bg-card flex flex-col items-center justify-center gap-2 rounded-xl border px-4 py-10 text-center">
+                    <div className="border-border bg-card flex flex-col items-center justify-center gap-2 rounded-2xl border px-4 py-10 text-center">
                       <span className="inline-flex size-11 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="size-5" />
                       </span>
@@ -1961,7 +1961,7 @@ export function SecurityScannerModal() {
                       </p>
                     </div>
                   ) : filteredFindings.length === 0 ? (
-                    <div className="border-border bg-card rounded-xl border px-4 py-8 text-center text-sm text-muted-foreground">
+                    <div className="border-border bg-card rounded-2xl border px-4 py-8 text-center text-sm text-muted-foreground">
                       No findings match the selected filters.
                     </div>
                   ) : (
@@ -1976,7 +1976,7 @@ export function SecurityScannerModal() {
             )}
 
             {history.length > 0 && (
-              <section className="border-border bg-card rounded-xl border p-4 sm:p-5">
+              <section className="border-border bg-card rounded-2xl border p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-sm font-semibold">
                     <History className="size-4 text-primary" />
@@ -2035,7 +2035,7 @@ export function SecurityScannerModal() {
                           type="button"
                           onClick={() => void handleViewHistory(scan)}
                           disabled={isLoadingThis}
-                          className="focus-ring border-border bg-background hover:bg-accent inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors disabled:opacity-60"
+                          className="focus-ring border-border bg-background hover:bg-accent inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors disabled:opacity-60"
                         >
                           {isLoadingThis && <Loader2 className="size-3.5 animate-spin" />}
                           {isViewing ? "Viewing" : "View report"}

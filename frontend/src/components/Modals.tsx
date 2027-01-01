@@ -51,7 +51,7 @@ export function SearchModal() {
       onClick={() => setSearchOpen(false)}
     >
       <div
-        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-2xl overflow-hidden rounded-2xl"
+        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-2xl overflow-hidden rounded-[1.75rem]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-border/60 flex items-center gap-3 border-b px-5 py-4">
@@ -73,7 +73,7 @@ export function SearchModal() {
           <button
             type="button"
             onClick={() => setSearchOpen(false)}
-            className="text-muted-foreground hover:bg-resting hover:text-foreground shrink-0 rounded-xl p-2 transition-colors"
+            className="text-muted-foreground hover:bg-resting hover:text-foreground focus-ring shrink-0 rounded-xl p-2 transition-colors outline-none"
             aria-label="Close search"
           >
             <X className="size-4" />
@@ -122,7 +122,7 @@ export function SearchModal() {
 
         <div className="border-border/60 bg-resting/50 text-muted-foreground flex items-center justify-between border-t px-5 py-2.5 text-xs">
           <span>Live data from Trendshift &amp; GitHub Search API</span>
-          <span className="border-border/70 bg-card rounded-md border px-2 py-0.5 font-mono text-[10px]">
+          <span className="border-border/70 bg-card text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px]">
             ESC to close
           </span>
         </div>
@@ -165,7 +165,7 @@ export function SubmitRepoModal() {
       }}
     >
       <div
-        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-md rounded-2xl p-6"
+        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-md rounded-[1.75rem] p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -183,7 +183,7 @@ export function SubmitRepoModal() {
               setSubmitOpen(false);
               setSubmitted(null);
             }}
-            className="text-muted-foreground hover:bg-resting hover:text-foreground rounded-xl p-2 transition-colors"
+            className="text-muted-foreground hover:bg-resting hover:text-foreground focus-ring rounded-xl p-2 transition-colors outline-none"
           >
             <X className="size-4" />
           </button>
@@ -327,46 +327,56 @@ export function SignInModal() {
     }
   };
 
+  const inputClass =
+    "focus-ring border-border/70 bg-background/75 text-foreground placeholder:text-muted-foreground/70 focus:border-primary/45 h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition-colors";
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+      className="animate-fade-in-fast fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md"
       onClick={() => setSignInOpen(false)}
     >
       <div
-        className="w-full max-w-md rounded-xl border bg-background p-6 shadow-2xl"
+        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-md rounded-[1.75rem] p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">
-            Sign in to Trendshift
-          </h3>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="from-primary to-primary/70 grid size-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-[0_10px_22px_-12px_hsl(var(--primary)/0.9)]">
+              <Github className="size-4.5" />
+            </span>
+            <div>
+              <h3 className="text-base leading-tight font-semibold tracking-[-0.015em] text-foreground">
+                Sign in to Trendshift
+              </h3>
+              <p className="text-muted-foreground mt-0.5 text-xs">
+                Sync likes, bookmarks and submissions
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => setSignInOpen(false)}
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent"
+            className="text-muted-foreground hover:bg-resting hover:text-foreground focus-ring rounded-xl p-2 transition-colors outline-none"
             aria-label="Close sign in"
           >
             <X className="size-4" />
           </button>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Sync your liked repositories, bookmarks, and submitted projects across sessions.
-        </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-resting p-1 text-xs">
+        <div className="border-border/70 bg-resting/70 mt-5 grid grid-cols-2 gap-1 rounded-xl border p-1 text-[13px]">
           <button
             type="button"
             onClick={() => {
               setMode("github");
               setError(null);
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition-all ${
               mode === "github"
-                ? "bg-background text-foreground shadow-xs"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Github className="size-3.5" />
+            <Github className="size-4" />
             <span>GitHub</span>
           </button>
           <button
@@ -375,21 +385,21 @@ export function SignInModal() {
               setMode("email");
               setError(null);
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 font-semibold transition-all ${
               mode === "email"
-                ? "bg-background text-foreground shadow-xs"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Mail className="size-3.5" />
+            <Mail className="size-4" />
             <span>Email</span>
           </button>
         </div>
 
-        <form onSubmit={handleSignIn} className="mt-4 space-y-3">
+        <form onSubmit={handleSignIn} className="mt-4 flex flex-col gap-3">
           {mode === "github" ? (
             <div>
-              <label className="mb-1 block text-xs font-medium text-foreground">
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
                 GitHub username
               </label>
               <input
@@ -397,22 +407,22 @@ export function SignInModal() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. torvalds"
-                className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                className={inputClass}
                 required
               />
             </div>
           ) : (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-1 rounded-md bg-resting p-1 text-xs">
+            <div className="flex flex-col gap-3">
+              <div className="border-border/70 bg-resting/70 grid grid-cols-2 gap-1 rounded-xl border p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setEmailAction("register");
                     setError(null);
                   }}
-                  className={`rounded py-1 font-medium transition-colors ${
+                  className={`rounded-lg py-1.5 font-semibold transition-all ${
                     emailAction === "register"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -424,9 +434,9 @@ export function SignInModal() {
                     setEmailAction("login");
                     setError(null);
                   }}
-                  className={`rounded py-1 font-medium transition-colors ${
+                  className={`rounded-lg py-1.5 font-semibold transition-all ${
                     emailAction === "login"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -435,20 +445,20 @@ export function SignInModal() {
               </div>
               {emailAction === "register" && (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-foreground">
+                  <label className="mb-1.5 block text-xs font-semibold text-foreground">
                     Name
                   </label>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                    className={inputClass}
                     required
                   />
                 </div>
               )}
               <div>
-                <label className="mb-1 block text-xs font-medium text-foreground">
+                <label className="mb-1.5 block text-xs font-semibold text-foreground">
                   Email address
                 </label>
                 <input
@@ -457,12 +467,12 @@ export function SignInModal() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                  className={inputClass}
                   required
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-foreground">
+                <label className="mb-1.5 block text-xs font-semibold text-foreground">
                   Password
                 </label>
                 <input
@@ -471,13 +481,13 @@ export function SignInModal() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                  className={inputClass}
                   required
                 />
               </div>
               {emailAction === "register" && (
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-foreground">
+                  <label className="mb-1.5 block text-xs font-semibold text-foreground">
                     Confirm password
                   </label>
                   <input
@@ -486,7 +496,7 @@ export function SignInModal() {
                     value={passwordConfirm}
                     onChange={(e) => setPasswordConfirm(e.target.value)}
                     placeholder="Repeat password"
-                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                    className={inputClass}
                     required
                   />
                 </div>
@@ -494,26 +504,24 @@ export function SignInModal() {
             </div>
           )}
 
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && (
+            <p className="rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+              {error}
+            </p>
+          )}
 
-          <div className="flex justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => setSignInOpen(false)}
-              className="rounded-lg border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
-            >
-              {loading && <Loader2 className="size-3.5 animate-spin" />}
-              <span>{mode === "github" ? "Continue with GitHub" : "Continue with Email"}</span>
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary focus-ring mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold outline-none disabled:opacity-60"
+          >
+            {loading && <Loader2 className="size-4 animate-spin" />}
+            <span>{mode === "github" ? "Continue with GitHub" : "Continue with Email"}</span>
+          </button>
         </form>
+        <p className="text-muted-foreground mt-3 text-center text-[11px]">
+          By continuing you agree to our Terms and Privacy Policy.
+        </p>
       </div>
     </div>
   );

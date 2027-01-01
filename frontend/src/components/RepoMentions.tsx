@@ -240,13 +240,13 @@ function MentionRow({
   return (
     <li
       className={cn(
-        "group/mention has-[a:hover]:bg-accent/50 relative my-1.5 rounded-lg px-3 py-3 transition-colors sm:px-3.5",
+        "group/mention has-[a:hover]:bg-resting/45 relative my-1.5 rounded-xl px-3 py-3 transition-colors sm:px-3.5",
         className
       )}
     >
       <span
         aria-hidden
-        className="bg-card ring-border group-has-[a:hover]/mention:ring-ring absolute top-3 -left-[38px] flex size-6.5 items-center justify-center rounded-full ring-2 transition-shadow sm:-left-[46px]"
+        className="bg-card ring-border group-has-[a:hover]/mention:ring-primary/40 absolute top-3 -left-[38px] flex size-6.5 items-center justify-center rounded-full shadow-sm ring-2 transition-shadow sm:-left-[46px]"
       >
         {platformBadge(mention.platform)}
       </span>
@@ -259,7 +259,7 @@ function MentionRow({
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "text-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors hover:brightness-95 dark:hover:brightness-110",
+            "text-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all hover:-translate-y-px hover:brightness-95 dark:hover:brightness-110",
             chipClass(mention.platform)
           )}
         >
@@ -317,7 +317,7 @@ export function RepoMentions({
 
   if (items.length === 0) {
     return (
-      <div className="text-muted-foreground py-8 text-center text-sm">
+      <div className="text-muted-foreground rounded-2xl border border-dashed border-border/80 bg-resting/20 px-4 py-10 text-center text-sm">
         No mentions found
       </div>
     );
@@ -363,7 +363,7 @@ export function RepoMentions({
                 )}
               >
                 <span aria-hidden className="hidden sm:block" />
-                <span className="border-border text-muted-foreground ml-3 border-l-2 border-dashed py-2.5 pl-6 text-xs sm:ml-0 sm:pl-8">
+                <span className="border-border text-muted-foreground ml-3 border-l-2 border-dashed py-2.5 pl-6 text-xs font-medium sm:ml-0 sm:pl-8">
                   {group.label}
                 </span>
               </li>
@@ -389,7 +389,7 @@ export function RepoMentions({
               <div className="flex items-baseline gap-2 pt-3 pb-1 sm:block sm:pt-3.5 sm:pb-0 sm:text-right">
                 <time
                   dateTime={group.key.startsWith("undated-") ? undefined : group.key}
-                  className="text-foreground block font-mono text-sm font-semibold tabular-nums"
+                  className="text-primary block font-mono text-sm font-semibold tabular-nums"
                 >
                   {group.label}
                 </time>
@@ -426,7 +426,7 @@ export function RepoMentions({
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="focus-ring border-border bg-background hover:bg-accent inline-flex h-9 min-w-36 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors"
+            className="btn-ghost focus-ring inline-flex h-9 min-w-36 items-center justify-center rounded-xl px-4 text-[13px] font-semibold outline-none"
           >
             Load more
           </button>
@@ -439,7 +439,7 @@ export function RepoMentions({
             type="button"
             onClick={loadNextPage}
             disabled={loading}
-            className="focus-ring border-border bg-background hover:bg-accent inline-flex h-9 min-w-36 items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
+            className="btn-ghost focus-ring inline-flex h-9 min-w-36 items-center justify-center rounded-xl px-4 text-[13px] font-semibold outline-none disabled:pointer-events-none disabled:opacity-50"
           >
             {loading ? "Loading..." : "Load more"}
           </button>

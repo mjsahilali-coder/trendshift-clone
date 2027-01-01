@@ -4,7 +4,7 @@ import type { TrendingRepo } from "@/types/trendshift";
 import { useAppState } from "./AppStateProvider";
 
 const MARK_BASE =
-  "focus-ring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-md border leading-none font-medium tabular-nums transition-colors outline-none h-8 px-3 text-xs [&_svg]:size-3.5";
+  "focus-ring relative z-10 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-semibold tabular-nums transition-all outline-none [&_svg]:size-4";
 
 export function RepoDetailActions({ repo }: { repo: TrendingRepo }) {
   const { likedIds, bookmarkedRepos, toggleLike, toggleBookmark } = useAppState();
@@ -35,8 +35,8 @@ export function RepoDetailActions({ repo }: { repo: TrendingRepo }) {
         }}
         className={`${MARK_BASE} ${
           isLiked
-            ? "border-like/45 bg-like/10 text-like"
-            : "border-border bg-background text-muted-foreground hover:border-like/45 hover:bg-like/10 hover:text-like dark:border-border"
+            ? "border-like/45 bg-like/10 text-like shadow-[0_6px_16px_-10px_hsl(var(--like)/0.7)]"
+            : "border-border/70 bg-background/70 text-muted-foreground hover:-translate-y-0.5 hover:border-like/45 hover:bg-like/10 hover:text-like dark:border-border"
         }`}
       >
         <span
@@ -61,8 +61,8 @@ export function RepoDetailActions({ repo }: { repo: TrendingRepo }) {
         }}
         className={`${MARK_BASE} ${
           isBookmarked
-            ? "border-primary/50 bg-primary/10 text-mark-on"
-            : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-mark-on dark:border-border"
+            ? "border-primary/50 bg-primary/10 text-mark-on shadow-[0_6px_16px_-10px_hsl(var(--primary)/0.7)]"
+            : "border-border/70 bg-background/70 text-muted-foreground hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/10 hover:text-mark-on dark:border-border"
         }`}
       >
         <span

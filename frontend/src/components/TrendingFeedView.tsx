@@ -249,7 +249,7 @@ export function TrendingFeedView({
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <div className="relative min-w-0 sm:min-w-[150px] sm:shrink-0">
-            <CalendarDays className="text-primary pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2" />
+            <CalendarDays className="text-primary pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2" />
             <select
               aria-label="Time window"
               value={periodFilter}
@@ -267,7 +267,7 @@ export function TrendingFeedView({
           </div>
 
           <div className="relative min-w-0 sm:min-w-[150px] sm:shrink-0">
-            <Languages className="text-primary pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2" />
+            <Languages className="text-primary pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2" />
             <select
               aria-label="Filter by language"
               value={selectedLanguage}
@@ -285,7 +285,7 @@ export function TrendingFeedView({
           </div>
 
           <div className="relative col-span-2 min-w-0 sm:col-span-1 sm:min-w-[128px] sm:shrink-0">
-            <Star className="text-primary pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2" />
+            <Star className="text-primary pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2" />
             <select
               aria-label="Filter by stars"
               value={starFilter}
