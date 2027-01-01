@@ -1,7 +1,21 @@
 import React from "react";
 import { Link } from "@/components/AppLink";
-import { Star, GitFork, Heart, Bookmark } from "lucide-react";
-import type { FeaturedSponsor, TrendingRepo } from "@/types/trendshift";
+import {
+  Bookmark,
+  Clock,
+  GitFork,
+  Heart,
+  Loader2,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
+import type {
+  FeaturedSponsor,
+  SecurityScanOverviewScan,
+  TrendingRepo,
+} from "@/types/trendshift";
 import {
   HackerNewsIcon,
   RankMedal,
@@ -9,6 +23,124 @@ import {
   XPlatformIcon,
 } from "./Icons";
 import { useAppState } from "./AppStateProvider";
+
+const SCAN_BADGE_BASE =
+  "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold";
+
+function RepoScanBadge({
+  scan,
+  loaded,
+}: {
+  scan: SecurityScanOverviewScan | null;
+  loaded: boolean;
+}) {
+  if (!scan) {
+    if (!loaded) {
+      return (
+        <span
+          title="Loading security scan status"
+          className={`${SCAN_BADGE_BASE} border-border bg-resting text-muted-foreground`}
+        >
+          <Loader2 className="size-2.5 animate-spin" />
+          Checking scan…
+        </span>
+      );
+    }
+    return (
+      <span
+        title="No security scan has been run for this repository yet"
+        className={`${SCAN_BADGE_BASE} border-border bg-resting text-muted-foreground`}
+      >
+        <Shield className="size-2.5" />
+        Not scanned
+      </span>
+    );
+  }
+
+  if (scan.status === "queued") {
+    return (
+      <span
+        title="Security scan is queued"
+        className={`${SCAN_BADGE_BASE} border-primary/20 bg-primary/10 text-primary`}
+      >
+        <Clock className="size-2.5" />
+        Scan queued
+      </span>
+    );
+  }
+
+  if (scan.status === "running") {
+    return (
+      <span
+        title="Security scan is running"
+        className={`${SCAN_BADGE_BASE} border-primary/20 bg-primary/10 text-primary`}
+      >
+        <Loader2 className="size-2.5 animate-spin" />
+        Scanning…
+      </span>
+    );
+  }
+
+  if (scan.status === "failed") {
+    return (
+      <span
+        title={scan.error_message ?? "Last security scan failed"}
+        className={`${SCAN_BADGE_BASE} border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300`}
+      >
+        <ShieldAlert className="size-2.5" />
+        Scan failed
+      </span>
+    );
+  }
+
+  const scoreLabel = scan.score !== null ? `${scan.score}/100` : null;
+
+  if (scan.overall_status === "secure") {
+    return (
+      <span
+        title={`Security scan score ${scoreLabel ?? "unavailable"} — Secure`}
+        className={`${SCAN_BADGE_BASE} border-emerald-500/20 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300`}
+      >
+        <ShieldCheck className="size-2.5" />
+        Secure{scoreLabel ? ` · ${scoreLabel}` : ""}
+      </span>
+    );
+  }
+
+  if (scan.overall_status === "critical") {
+    return (
+      <span
+        title={`Security scan score ${scoreLabel ?? "unavailable"} — Critical`}
+        className={`${SCAN_BADGE_BASE} border-red-500/20 bg-red-500/12 text-red-700 dark:text-red-300`}
+      >
+        <ShieldAlert className="size-2.5" />
+        Critical{scoreLabel ? ` · ${scoreLabel}` : ""}
+      </span>
+    );
+  }
+
+  if (scan.overall_status === "warning") {
+    return (
+      <span
+        title={`Security scan score ${scoreLabel ?? "unavailable"} — Warning`}
+        className={`${SCAN_BADGE_BASE} border-amber-500/20 bg-amber-500/12 text-amber-700 dark:text-amber-300`}
+      >
+        <ShieldAlert className="size-2.5" />
+        Warning{scoreLabel ? ` · ${scoreLabel}` : ""}
+      </span>
+    );
+  }
+
+  return (
+    <span
+      title={`Security scan score ${scoreLabel ?? "unavailable"}`}
+      className={`${SCAN_BADGE_BASE} border-border bg-resting text-muted-foreground`}
+    >
+      <ShieldCheck className="size-2.5" />
+      {scoreLabel ? `Score ${scoreLabel}` : "Scanned"}
+    </span>
+  );
+}
 
 export function RepoCard({
   repo,
@@ -23,16 +155,27 @@ export function RepoCard({
   featuredCount?: number;
   bottom?: React.ReactNode;
 }) {
-  const { likedIds, bookmarkedRepos, toggleLike, toggleBookmark } = useAppState();
+  const {
+    likedIds,
+    bookmarkedRepos,
+    toggleLike,
+    toggleBookmark,
+    repositoryScans,
+    scanOverviewLoaded,
+  } = useAppState();
   const isLiked = Boolean(likedIds[repo.id]);
   const isBookmarked = Boolean(bookmarkedRepos[repo.id]);
   const displayLikes = repo.likes + (isLiked ? 1 : 0);
   const displayBookmarks = repo.bookmarks + (isBookmarked ? 1 : 0);
+  const repoScan =
+    repositoryScans[String(repo.id)] ??
+    repositoryScans[repo.fullName.toLowerCase()] ??
+    null;
 
   return (
     <article className="hover:bg-accent group relative flex flex-col gap-1.5 px-4 py-6 transition-colors">
       <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
           {showRank && repo.rank > 0 && (
             <div className="flex w-6 shrink-0 items-center justify-center text-base">
               <RankMedal rank={repo.rank} />
@@ -44,6 +187,7 @@ export function RepoCard({
           >
             {repo.fullName}
           </Link>
+          <RepoScanBadge scan={repoScan} loaded={scanOverviewLoaded} />
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
