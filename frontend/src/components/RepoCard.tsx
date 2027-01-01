@@ -25,7 +25,7 @@ import {
 import { useAppState } from "./AppStateProvider";
 
 const SCAN_BADGE_BASE =
-  "inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold";
+  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[10px] leading-none font-semibold tracking-[0.01em]";
 
 function RepoScanBadge({
   scan,
@@ -172,41 +172,53 @@ export function RepoCard({
     repositoryScans[repo.fullName.toLowerCase()] ??
     null;
 
+  const isPodium = showRank && repo.rank > 0 && repo.rank <= 3;
+
   return (
-    <article className="hover:bg-accent group relative flex flex-col gap-1.5 px-4 py-6 transition-colors">
-      <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+    <article className="group relative flex flex-col gap-2.5 overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-[0_1px_2px_hsl(var(--scrim)/0.03),0_20px_44px_-36px_hsl(var(--scrim)/0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_28px_54px_-34px_hsl(var(--primary)/0.45)] sm:p-5">
+      {isPodium && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-5 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-primary via-emerald-500 to-amber-400"
+        />
+      )}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           {showRank && repo.rank > 0 && (
-            <div className="flex w-6 shrink-0 items-center justify-center text-base">
+            <div
+              className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-xl border px-1 text-xs font-semibold tabular-nums [&_svg]:h-8 [&_svg]:w-auto ${
+                isPodium
+                  ? "border-amber-400/35 bg-gradient-to-br from-amber-100 to-card shadow-[0_6px_14px_-8px_rgba(217,119,6,0.5)] dark:from-amber-500/20 dark:to-card"
+                  : "border-border/60 bg-resting/60 text-muted-foreground"
+              }`}
+            >
               <RankMedal rank={repo.rank} />
             </div>
           )}
           <Link
             href={`/repositories/${repo.id}`}
-            className="text-foreground group-hover:text-primary after:absolute after:inset-0 after:content-[''] min-w-0 text-base font-medium break-all transition-colors"
+            className="text-foreground group-hover:text-primary after:absolute after:inset-0 after:content-[''] min-w-0 text-[15px] font-semibold tracking-[-0.015em] break-all transition-colors sm:text-base"
           >
             {repo.fullName}
           </Link>
           <RepoScanBadge scan={repoScan} loaded={scanOverviewLoaded} />
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm">
-          <div className="text-muted-foreground flex items-center gap-3 tabular-nums">
-            <span className="inline-flex items-center gap-1">
-              <Star className="size-3.5 fill-current" />
-              <span className="text-foreground font-medium">
-                {repo.starsFormatted}
-              </span>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <div className="flex items-center gap-1.5 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <Star className="size-3 fill-current" />
+              <span>{repo.starsFormatted}</span>
             </span>
             {repo.forksFormatted && (
-              <span className="hidden items-center gap-1 sm:inline-flex">
-                <GitFork className="size-3.5" />
+              <span className="hidden items-center gap-1 rounded-full bg-resting/70 px-2 py-1 text-xs font-medium text-muted-foreground sm:inline-flex">
+                <GitFork className="size-3" />
                 <span>{repo.forksFormatted}</span>
               </span>
             )}
           </div>
           {showGained && repo.gainedLabel && (
-            <span className="text-muted-foreground text-xs">
+            <span className="text-[11px] font-semibold tracking-wide text-emerald-700 dark:text-emerald-300">
               {repo.gainedLabel}
             </span>
           )}
@@ -224,12 +236,12 @@ export function RepoCard({
       )}
 
       {(repo.isNewYear || repo.mentions.length > 0) && (
-        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           {repo.isNewYear && (
             <span
               role="status"
               aria-label={`Repository created in ${repo.isNewYear}`}
-              className="text-primary text-label shrink-0"
+              className="text-label shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-primary"
             >
               New {repo.isNewYear}
             </span>
@@ -245,7 +257,7 @@ export function RepoCard({
                 aria-label={`Mentioned on ${repo.mentions
                   .map((m) => (m.platform === "hn" ? "Hacker News" : m.platform === "x" ? "X" : "Reddit"))
                   .join(", ")}`}
-                className="relative z-10 flex items-center gap-1.5 transition-opacity hover:opacity-70"
+                className="relative z-10 flex items-center gap-1.5 rounded-full border border-border/60 bg-background/70 px-2 py-1 transition-all hover:border-primary/30 hover:bg-accent"
               >
                 {repo.mentions.map((m) => {
                   if (m.platform === "x")
@@ -263,20 +275,20 @@ export function RepoCard({
       )}
 
       {repo.description && (
-        <p className="text-muted-foreground text-sm leading-5">
+        <p className="text-muted-foreground max-w-3xl text-[13.5px] leading-6">
           {repo.description}
         </p>
       )}
 
-      <div className="relative z-10 mt-3 flex w-fit flex-wrap items-center gap-x-2 gap-y-2 text-xs">
+      <div className="relative z-10 mt-1 flex w-fit flex-wrap items-center gap-2 pt-1 text-xs">
         <button
           type="button"
           aria-pressed={isLiked}
           onClick={() => toggleLike(repo.id)}
-          className={`focus-ring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium tabular-nums transition-colors outline-none [&_svg]:size-3.5 ${
+          className={`focus-ring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold tabular-nums transition-all outline-none [&_svg]:size-3.5 ${
             isLiked
-              ? "border-like/45 bg-like/10 text-like"
-              : "border-border bg-background text-muted-foreground hover:border-like/45 hover:bg-like/10 hover:text-like dark:border-border"
+              ? "border-like/45 bg-like/10 text-like shadow-[0_6px_16px_-10px_hsl(var(--like)/0.7)]"
+              : "border-border/70 bg-background/70 text-muted-foreground hover:-translate-y-0.5 hover:border-like/45 hover:bg-like/10 hover:text-like"
           }`}
         >
           <span aria-hidden="true" className="inline-flex">
@@ -294,10 +306,10 @@ export function RepoCard({
           type="button"
           aria-pressed={isBookmarked}
           onClick={() => toggleBookmark(repo)}
-          className={`focus-ring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium tabular-nums transition-colors outline-none [&_svg]:size-3.5 ${
+          className={`focus-ring relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold tabular-nums transition-all outline-none [&_svg]:size-3.5 ${
             isBookmarked
-              ? "border-primary/50 bg-primary/10 text-mark-on"
-              : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-mark-on dark:border-border"
+              ? "border-primary/50 bg-primary/10 text-mark-on shadow-[0_6px_16px_-10px_hsl(var(--primary)/0.7)]"
+              : "border-border/70 bg-background/70 text-muted-foreground hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/10 hover:text-mark-on"
           }`}
         >
           <span aria-hidden="true" className="inline-flex">
@@ -312,14 +324,14 @@ export function RepoCard({
         </button>
 
         {repo.topics.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-3">
+          <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
             {repo.topics.map((topic) => (
               <Link
                 key={topic.slug}
                 href={`/topics/${topic.slug}`}
-                className="focus-ring border-primary/15 text-muted-foreground hover:bg-primary/5 hover:text-primary hover:border-primary/25 flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors outline-none"
+                className="focus-ring text-muted-foreground hover:border-primary/30 hover:bg-primary/10 hover:text-primary flex items-center gap-1 rounded-full border border-border/60 bg-resting/40 px-2.5 py-1.5 text-xs transition-all outline-none"
               >
-                <span className="text-primary text-xs font-semibold">#</span>
+                <span className="text-primary text-xs font-bold">#</span>
                 {topic.label}
               </Link>
             ))}
@@ -344,9 +356,9 @@ export function InlineSponsorCard({ sponsor }: { sponsor: FeaturedSponsor }) {
       href={sponsor.url}
       target="_blank"
       rel="sponsored noreferrer"
-      className="bg-accent group relative flex items-center gap-3 px-4 py-7 transition-colors after:absolute after:inset-0 after:content-[''] sm:gap-4"
+      className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-primary/30 bg-gradient-to-r from-primary/[0.07] via-card to-amber-500/[0.08] p-4 transition-all duration-300 after:absolute after:inset-0 after:content-[''] hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_24px_50px_-36px_hsl(var(--primary)/0.5)] sm:gap-4 sm:p-5"
     >
-      <span className="bg-background ring-border/60 flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1">
+      <span className="ring-border/60 flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-background shadow-sm ring-1">
         {logo ? (
           <img
             src={logo}
@@ -363,7 +375,7 @@ export function InlineSponsorCard({ sponsor }: { sponsor: FeaturedSponsor }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="text-foreground text-base font-medium group-hover:text-primary">
+          <span className="text-foreground group-hover:text-primary text-base font-semibold tracking-[-0.01em] transition-colors">
             {sponsor.name}
           </span>
           <svg
@@ -376,11 +388,11 @@ export function InlineSponsorCard({ sponsor }: { sponsor: FeaturedSponsor }) {
           >
             <path d="M7 17 17 7M7 7h10v10" />
           </svg>
-          <span className="text-label text-primary ml-auto shrink-0">
+          <span className="text-label text-primary ml-auto shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1">
             Featured
           </span>
         </span>
-        <span className="text-muted-foreground mt-0.5 block text-sm leading-5">
+        <span className="text-muted-foreground mt-1 block text-sm leading-5">
           {sponsor.description}
         </span>
       </span>

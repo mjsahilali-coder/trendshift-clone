@@ -31,6 +31,7 @@ import { SearchModal, SignInModal, SubmitRepoModal } from "./Modals";
 import { RepoModalHost } from "./RepoModal";
 import { AiAssistant } from "./AiAssistant";
 import { HeaderScanControl } from "./HeaderScanControl";
+import { TrendshiftLogoIcon } from "./Icons";
 
 const SPONSORS = [
   {
@@ -80,6 +81,43 @@ function UserAvatar({
   );
 }
 
+function BrandMark({
+  onClick,
+  className = "",
+}: {
+  onClick?: () => void;
+  className?: string;
+}) {
+  return (
+    <Link
+      href="/"
+      aria-label="Trendshift home"
+      onClick={onClick}
+      className={`group inline-flex min-w-0 items-center gap-2.5 ${className}`}
+    >
+      <span className="from-primary via-emerald-600 to-emerald-800 text-primary-foreground relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-[12px] bg-gradient-to-br shadow-[0_10px_22px_-12px_hsl(var(--primary)/0.8)] transition-transform duration-300 group-hover:scale-[1.04]">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,rgba(255,255,255,0.35),transparent_55%)]"
+        />
+        <TrendshiftLogoIcon className="relative size-[21px]" />
+        <span
+          aria-hidden="true"
+          className="absolute top-1 right-1 size-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)]"
+        />
+      </span>
+      <span className="flex min-w-0 flex-col leading-none">
+        <span className="text-foreground font-display truncate text-[1.45rem] font-normal tracking-[-0.01em]">
+          Trendshift
+        </span>
+        <span className="text-muted-foreground mt-0.5 hidden text-[8.5px] font-bold tracking-[0.22em] uppercase sm:block">
+          Open source radar
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
   const isTrendingActive =
@@ -99,12 +137,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   }, [isTrendingActive, isGhActive]);
 
   const itemClass = (active: boolean) =>
-    `group focus-ring hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-lg p-2 text-base transition-colors outline-none ${
-      active ? "text-secondary-foreground font-semibold" : "text-foreground"
+    `group focus-ring flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] transition-all outline-none ${
+      active
+        ? "bg-primary/10 text-primary font-semibold shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.16)]"
+        : "text-muted-foreground hover:bg-resting/75 hover:text-foreground font-medium"
     }`;
 
   const subClass = (active: boolean) =>
-    `${itemClass(active)} pl-8`;
+    `${itemClass(active)} py-2 pl-9 text-[13px]`;
 
   const panelClass = (open: boolean) =>
     `grid transition-[grid-template-rows,opacity] duration-200 ${
@@ -112,7 +152,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     }`;
 
   return (
-    <nav aria-label="Site" className="flex flex-col gap-1">
+    <nav aria-label="Site" className="surface-card flex flex-col gap-1 rounded-2xl p-2">
       <button
         type="button"
         onClick={() => setTrendingOpen((v) => !v)}
@@ -175,7 +215,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <span>Signal posts</span>
         <span
           aria-hidden="true"
-          className="bg-accent group-hover:bg-card text-secondary-foreground ml-auto rounded-full px-2 py-1 text-xs leading-none font-semibold"
+          className="bg-primary/10 text-primary group-hover:bg-primary/15 ml-auto rounded-full px-2 py-1 text-[10px] leading-none font-bold tracking-wide uppercase"
         >
           New
         </span>
@@ -267,7 +307,7 @@ function SidebarSignalCarousel({ posts }: { posts: SignalPost[] }) {
   const items = posts.slice(0, 5);
   if (items.length === 0) {
     return (
-      <div className="bg-card h-64 animate-pulse rounded-lg border p-4" />
+      <div className="surface-card h-64 animate-pulse rounded-2xl" />
     );
   }
   const safeIndex = index % items.length;
@@ -277,16 +317,25 @@ function SidebarSignalCarousel({ posts }: { posts: SignalPost[] }) {
       data-slot="surface"
       data-variant="list"
       aria-label="Newest Signal posts"
-      className="bg-card text-card-foreground border-border has-[[data-teaser-headline]:hover]:border-primary has-[[data-teaser-headline]:hover]:bg-accent/50 relative overflow-hidden rounded-lg border transition-[border-color,background-color]"
+      className="relative overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(150deg,#10251a_0%,#0b1711_55%,#07100b_100%)] text-white shadow-[0_26px_54px_-34px_rgba(6,43,26,0.8)] transition-all duration-300 hover:border-emerald-300/25"
     >
-      <div className="p-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-12 -right-10 size-40 rounded-full bg-emerald-400/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 -left-10 size-32 rounded-full bg-amber-300/10 blur-3xl"
+      />
+      <div className="relative p-4">
         <div className="flex items-center gap-1.5">
-          <p className="text-secondary-foreground flex items-center text-xs font-semibold">
-            Signal post
+          <p className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] whitespace-nowrap text-emerald-200 uppercase">
+            <Sparkles className="size-3" />
+            Signal
           </p>
           <div className="relative z-10 ml-auto flex items-center gap-1.5">
-            <span className="text-muted-foreground font-mono text-xs">
-              {safeIndex + 1} of {items.length}
+            <span className="font-mono text-[11px] text-white/45">
+              {safeIndex + 1} / {items.length}
             </span>
             <button
               type="button"
@@ -294,7 +343,7 @@ function SidebarSignalCarousel({ posts }: { posts: SignalPost[] }) {
               onClick={() =>
                 setIndex((i) => (i - 1 + items.length) % items.length)
               }
-              className="focus-ring border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 items-center justify-center rounded-md border transition-colors"
+              className="focus-ring inline-flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/65 transition-colors hover:bg-white/15 hover:text-white"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -302,29 +351,29 @@ function SidebarSignalCarousel({ posts }: { posts: SignalPost[] }) {
               type="button"
               aria-label="Next Signal post"
               onClick={() => setIndex((i) => (i + 1) % items.length)}
-              className="focus-ring border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 items-center justify-center rounded-md border transition-colors"
+              className="focus-ring inline-flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/65 transition-colors hover:bg-white/15 hover:text-white"
             >
               <ChevronRight className="size-4" />
             </button>
           </div>
         </div>
-        <div className="mt-2">
+        <div className="mt-3">
           <Link
             href={`/signal/posts/${post.slug}`}
             data-teaser-headline="true"
-            className="text-muted-foreground focus-ring after:absolute after:inset-0 after:content-[''] line-clamp-6 text-sm/relaxed"
+            className="focus-ring after:absolute after:inset-0 after:content-[''] line-clamp-6 text-[15px] leading-6 font-medium text-white/95 transition-colors hover:text-emerald-100"
           >
             {post.title}
           </Link>
-          <time className="text-muted-foreground/90 mt-3 block font-mono text-xs">
+          <time className="mt-3 block font-mono text-[11px] tracking-wide text-white/45">
             {post.date}
           </time>
         </div>
       </div>
-      <p className="border-border bg-field text-muted-foreground border-t px-4 py-3 text-xs/relaxed tracking-tight whitespace-nowrap">
+      <p className="relative border-t border-white/10 bg-white/5 px-4 py-3 text-[11px] leading-relaxed tracking-tight whitespace-nowrap text-white/55">
         Every post is built on{" "}
         <Link
-          className="text-secondary-foreground focus-ring relative font-medium hover:underline hover:underline-offset-4"
+          className="focus-ring relative font-semibold text-emerald-200 hover:text-white hover:underline hover:underline-offset-4"
           href="/signal"
         >
           Trendshift Signal
@@ -342,18 +391,22 @@ function MobileSignalCard({ post }: { post?: SignalPost }) {
         data-slot="surface"
         data-variant="panel"
         aria-label="Newest Signal post"
-        className="bg-card text-card-foreground border-border has-[[data-teaser-headline]:hover]:border-primary has-[[data-teaser-headline]:hover]:bg-accent/50 relative rounded-lg border p-4 transition-[border-color,background-color]"
+        className="border-border/70 bg-card relative overflow-hidden rounded-2xl border p-4 shadow-[0_18px_40px_-32px_hsl(var(--scrim)/0.4)] transition-all hover:border-primary/30"
       >
-        <p className="text-secondary-foreground flex items-center text-xs font-semibold">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-4 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-primary to-amber-400"
+        />
+        <p className="text-primary flex items-center text-[10px] font-bold tracking-[0.16em] uppercase">
           Signal post
-          <time className="text-muted-foreground ml-auto font-mono font-normal">
+          <time className="text-muted-foreground ml-auto font-mono text-[11px] font-normal tracking-normal normal-case">
             {post.date}
           </time>
         </p>
         <Link
           data-teaser-headline="true"
           href={`/signal/posts/${post.slug}`}
-          className="text-muted-foreground focus-ring after:absolute after:inset-0 after:content-[''] mt-1.5 line-clamp-3 text-sm/relaxed"
+          className="text-foreground focus-ring after:absolute after:inset-0 after:content-[''] mt-2 line-clamp-3 text-sm leading-6 font-medium transition-colors hover:text-primary"
         >
           {post.title}
         </Link>
@@ -371,59 +424,66 @@ function HeaderSearch() {
     setSearchOpen,
   } = useAppState();
   return (
-    <div role="search" className="relative hidden w-full rounded-md lg:block">
-      <div
-        role="tablist"
-        aria-label="Search mode"
-        className="bg-muted absolute top-1/2 left-1 z-[1] grid shrink-0 -translate-y-1/2 grid-cols-2 rounded-md p-0.75"
-      >
+    <div role="search" className="relative hidden min-w-0 w-full lg:block">
+      <div className="group border-border/70 bg-background/75 focus-within:border-primary/45 focus-within:bg-card flex h-11 items-center gap-2 rounded-2xl border pr-1.5 pl-1.5 shadow-[inset_0_1px_2px_hsl(var(--scrim)/0.04)] backdrop-blur transition-all focus-within:shadow-[0_0_0_4px_hsl(var(--primary)/0.1)]">
+        <div
+          role="tablist"
+          aria-label="Search mode"
+          className="bg-resting relative grid shrink-0 grid-cols-2 rounded-xl p-1"
+        >
+          <span
+            aria-hidden="true"
+            className={`bg-card shadow-segment-thumb pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-200 ease-out ${
+              searchMode === "ai" ? "translate-x-full" : ""
+            }`}
+          />
+          <button
+            type="button"
+            onClick={() => setSearchMode("basic")}
+            aria-selected={searchMode === "basic"}
+            className={`relative z-10 inline-flex h-7 items-center justify-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors ${
+              searchMode === "basic"
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Basic
+          </button>
+          <button
+            type="button"
+            onClick={() => setSearchMode("ai")}
+            aria-selected={searchMode === "ai"}
+            className={`relative z-10 inline-flex h-7 items-center justify-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors ${
+              searchMode === "ai"
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Sparkles className="size-3" />
+            AI search
+          </button>
+        </div>
+        <input
+          type="search"
+          id="search"
+          aria-label="Search repositories and developers"
+          placeholder="Search repositories, developers..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onFocus={() => setSearchOpen(true)}
+          onClick={() => setSearchOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") setSearchOpen(true);
+          }}
+          className="text-foreground placeholder:text-muted-foreground/75 h-full min-w-0 flex-1 truncate border-0 bg-transparent px-1 text-sm outline-none focus:ring-0"
+        />
         <span
           aria-hidden="true"
-          className={`bg-segment-thumb shadow-segment-thumb pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[4px] transition-transform duration-150 ${
-            searchMode === "ai" ? "translate-x-full" : ""
-          }`}
-        />
-        <button
-          type="button"
-          onClick={() => setSearchMode("basic")}
-          aria-selected={searchMode === "basic"}
-          className={`relative z-10 inline-flex h-[26px] items-center gap-1 rounded-[4px] px-2.5 text-xs font-medium transition-colors ${
-            searchMode === "basic"
-              ? "text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
+          className="bg-primary text-primary-foreground grid size-8 shrink-0 place-items-center rounded-xl shadow-[0_8px_18px_-10px_hsl(var(--primary)/0.8)]"
         >
-          Basic
-        </button>
-        <button
-          type="button"
-          onClick={() => setSearchMode("ai")}
-          aria-selected={searchMode === "ai"}
-          className={`relative z-10 inline-flex h-[26px] items-center gap-1 rounded-[4px] px-2.5 text-xs font-medium transition-colors ${
-            searchMode === "ai"
-              ? "text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Sparkles className="size-3" />
-          AI search
-        </button>
+          <Search className="size-4" />
+        </span>
       </div>
-      <input
-        type="search"
-        id="search"
-        aria-label="Search repositories and developers"
-        placeholder="Search repositories, developers..."
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        onFocus={() => setSearchOpen(true)}
-        onClick={() => setSearchOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") setSearchOpen(true);
-        }}
-        className="focus-ring text-foreground placeholder:text-muted-foreground bg-background block w-full truncate rounded-lg py-2 pr-10 pl-[12.25rem] text-sm ring-1 ring-border"
-      />
-      <Search className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" />
     </div>
   );
 }
@@ -433,24 +493,26 @@ function FeaturedRail() {
   const savedList = Object.values(bookmarkedRepos);
   return (
     <>
-      <div className="bg-card animate-in fade-in duration-normal overflow-hidden rounded-lg border">
-        <div className="bg-primary/4 border-primary/10 flex items-center gap-1.5 border-b px-3.5 pt-3 pb-2.5">
+      <div className="surface-card animate-in fade-in duration-normal overflow-hidden rounded-2xl">
+        <div className="from-primary/[0.08] border-border/60 flex items-center gap-2 border-b bg-gradient-to-r to-transparent px-4 py-3">
           <span
             aria-hidden="true"
-            className="inline-block h-1.5 w-1.5 rounded-full bg-yellow-400"
+            className="inline-block size-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"
           />
-          <h3 className="text-muted-foreground text-label">Featured</h3>
+          <h3 className="text-muted-foreground text-[10px] font-bold tracking-[0.18em] uppercase">
+            Featured
+          </h3>
         </div>
-        <div className="flex flex-col gap-3 p-2">
+        <div className="flex flex-col gap-2 p-2.5">
           {SPONSORS.map((sp) => (
             <a
               key={sp.name}
               href={sp.url}
               target="_blank"
               rel="sponsored noreferrer"
-              className={`group flex items-start gap-2.5 rounded-lg p-2.5 ring-1 transition-[background-color,box-shadow] ${sp.ringClass}`}
+              className={`group flex items-start gap-2.5 rounded-xl p-2.5 ring-1 transition-all hover:-translate-y-0.5 ${sp.ringClass}`}
             >
-              <div className="bg-background ring-border/60 group-hover:ring-ring/30 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 transition-shadow">
+              <div className="bg-background ring-border/60 group-hover:ring-primary/25 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm ring-1 transition-shadow">
                 <img
                   src={sp.logo}
                   alt=""
@@ -461,7 +523,7 @@ function FeaturedRail() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
-                  <span className="text-foreground text-sm font-medium">
+                  <span className="text-foreground text-sm font-semibold tracking-[-0.01em]">
                     {sp.name}
                   </span>
                   <ArrowUpRight className="text-muted-foreground size-[11px] opacity-40 transition-[opacity,transform] group-hover:translate-x-0.5 group-hover:opacity-100" />
@@ -475,24 +537,24 @@ function FeaturedRail() {
                     </span>
                   </p>
                 )}
-                <p className="text-foreground mt-0.5 text-xs leading-relaxed">
+                <p className="text-foreground/85 mt-0.5 text-xs leading-relaxed">
                   {sp.description}
                 </p>
               </div>
             </a>
           ))}
         </div>
-        <div className="border-border flex flex-col border-t px-3.5 py-3">
+        <div className="border-border/60 flex flex-col border-t px-4 py-3.5">
           <p className="text-foreground text-sm leading-snug font-semibold">
             300K+ monthly visitors
           </p>
-          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+          <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
             Want to advertise your product to high-intent tech audiences at a
             simple, flat rate?
           </p>
           <Link
             href="/advertise"
-            className="border-border text-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+            className="border-border/80 bg-background/60 text-foreground hover:border-primary/40 hover:bg-primary hover:text-primary-foreground mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5"
           >
             Advertise on Trendshift
           </Link>
@@ -500,11 +562,13 @@ function FeaturedRail() {
       </div>
 
       {savedList.length > 0 && (
-        <div className="bg-card animate-in fade-in duration-normal overflow-hidden rounded-lg border">
-          <div className="bg-primary/4 border-primary/10 flex items-center gap-1.5 border-b px-3.5 pt-3 pb-2.5">
-            <Bookmark className="size-3.5 text-primary" />
-            <h3 className="text-muted-foreground text-label">Bookmarked</h3>
-            <span className="text-muted-foreground ml-auto font-mono text-xs">
+        <div className="surface-card animate-in fade-in duration-normal overflow-hidden rounded-2xl">
+          <div className="from-primary/[0.08] border-border/60 flex items-center gap-2 border-b bg-gradient-to-r to-transparent px-4 py-3">
+            <Bookmark className="text-primary size-3.5" />
+            <h3 className="text-muted-foreground text-[10px] font-bold tracking-[0.18em] uppercase">
+              Bookmarked
+            </h3>
+            <span className="text-primary bg-primary/10 ml-auto rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold">
               {savedList.length}
             </span>
           </div>
@@ -513,12 +577,12 @@ function FeaturedRail() {
               <Link
                 key={repo.id}
                 href={`/repositories/${repo.id}`}
-                className="hover:bg-accent flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs transition-colors"
+                className="hover:bg-resting/75 flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors"
               >
-                <span className="text-foreground truncate font-medium">
+                <span className="text-foreground truncate font-semibold">
                   {repo.fullName}
                 </span>
-                <span className="text-muted-foreground shrink-0 font-mono">
+                <span className="text-muted-foreground shrink-0 font-mono text-[11px]">
                   ★ {repo.starsFormatted}
                 </span>
               </Link>
@@ -535,19 +599,19 @@ function MobileDock() {
   const isSignal = pathname.startsWith("/signal");
   const isAdvertise = pathname.startsWith("/advertise");
   const linkBase =
-    "flex items-center gap-2 px-5 py-3 text-sm font-medium transition-colors first:rounded-l-full last:rounded-r-full";
+    "flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all";
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)_+_1rem)] lg:hidden">
       <nav
         aria-label="Products"
-        className="border-border bg-background/90 pointer-events-auto flex items-center rounded-full border shadow-lg backdrop-blur"
+        className="border-border/70 bg-card/90 pointer-events-auto flex items-center gap-1 rounded-full border p-1.5 shadow-[0_20px_50px_-18px_hsl(var(--scrim)/0.55)] backdrop-blur-xl"
       >
         <Link
           href="/signal"
           className={`${linkBase} ${
             isSignal
-              ? "text-primary bg-primary/10"
-              : "text-foreground hover:text-primary hover:bg-primary/5"
+              ? "bg-primary text-primary-foreground shadow-[0_8px_20px_-10px_hsl(var(--primary)/0.8)]"
+              : "text-muted-foreground hover:bg-resting hover:text-foreground"
           }`}
         >
           <Sparkles className="size-4" />
@@ -555,10 +619,10 @@ function MobileDock() {
         </Link>
         <Link
           href="/advertise"
-          className={`${linkBase} border-border border-l ${
+          className={`${linkBase} ${
             isAdvertise
-              ? "text-primary bg-primary/10"
-              : "text-foreground hover:text-primary hover:bg-primary/5"
+              ? "bg-primary text-primary-foreground shadow-[0_8px_20px_-10px_hsl(var(--primary)/0.8)]"
+              : "text-muted-foreground hover:bg-resting hover:text-foreground"
           }`}
         >
           <Megaphone className="size-4" />
@@ -572,45 +636,65 @@ function MobileDock() {
 function SiteFooter() {
   return (
     <footer
-      className="bg-secondary border-primary/15 border-t"
+      className="px-3 pb-3 sm:px-4 lg:px-6"
       aria-labelledby="footer-heading"
     >
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
-      <div className="mx-auto max-w-7xl px-6 pt-8 pb-12 lg:px-8">
-        <div className="xl:grid xl:grid-cols-3 xl:gap-16">
-          <div>
-            <button
-              type="button"
-              aria-label="Scroll to top"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="cursor-pointer"
-            >
-              <img
-                src="/trendshift-logo.svg"
-                alt="Trendshift"
-                width={160}
-                height={64}
-                className="h-16 w-auto dark:invert dark:hue-rotate-180"
-              />
-            </button>
-            <p className="text-muted-foreground mt-3 text-sm leading-6">
-              Your go-to destination for discovering trending open-source
-              projects and uncovering the insights that matter
-            </p>
-          </div>
-
-          <div className="mt-16 grid grid-cols-2 gap-8 md:grid-cols-3 xl:col-span-2 xl:mt-0 xl:pt-4">
+      <div className="relative mx-auto max-w-[1500px] overflow-hidden rounded-[1.75rem] border border-emerald-950/20 bg-[#0b1510] text-[#edf4ee] shadow-[0_30px_80px_-44px_rgba(6,43,26,0.75)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/4 size-72 rounded-full bg-emerald-400/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -bottom-24 size-64 rounded-full bg-amber-300/10 blur-3xl"
+        />
+        <div className="relative mx-auto max-w-7xl px-6 pt-10 pb-28 sm:pb-8 lg:px-10 lg:pt-12">
+          <div className="xl:grid xl:grid-cols-[1.05fr_1.4fr] xl:gap-16">
             <div>
-              <h3 className="text-muted-foreground text-sm font-semibold">
+              <button
+                type="button"
+                aria-label="Scroll to top"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="group inline-flex cursor-pointer items-center gap-2.5 text-left"
+              >
+                <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-gradient-to-br from-emerald-300 via-emerald-400 to-lime-300 text-[#07130c] shadow-[0_12px_28px_-14px_rgba(110,231,183,0.8)] transition-transform group-hover:scale-[1.04]">
+                  <TrendshiftLogoIcon className="size-6" />
+                </span>
+                <span className="flex flex-col leading-none">
+                  <span className="font-display text-[1.7rem] font-normal text-white">
+                    Trendshift
+                  </span>
+                  <span className="mt-1 text-[8.5px] font-bold tracking-[0.22em] text-emerald-200/60 uppercase">
+                    Open source radar
+                  </span>
+                </span>
+              </button>
+              <p className="mt-5 max-w-sm text-sm leading-6 text-white/60">
+                Your go-to destination for discovering trending open-source
+                projects and uncovering the insights that matter.
+              </p>
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-emerald-100/80 backdrop-blur">
+                <span className="relative flex size-1.5">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-300/60" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-300" />
+                </span>
+                Live momentum, updated continuously
+              </div>
+            </div>
+
+            <div className="mt-12 grid grid-cols-2 gap-8 md:grid-cols-3 xl:mt-0 xl:pt-2">
+            <div>
+              <h3 className="text-[11px] font-bold tracking-[0.18em] text-emerald-200/65 uppercase">
                 Legal
               </h3>
-              <ul role="list" className="mt-6 flex flex-col gap-2">
+              <ul role="list" className="mt-5 flex flex-col gap-2.5">
                 <li>
                   <Link
                     href="/tos"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     Terms and conditions
                   </Link>
@@ -618,7 +702,7 @@ function SiteFooter() {
                 <li>
                   <Link
                     href="/privacy-policy"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     Privacy policy
                   </Link>
@@ -627,14 +711,14 @@ function SiteFooter() {
             </div>
 
             <div>
-              <h3 className="text-muted-foreground text-sm font-semibold">
+              <h3 className="text-[11px] font-bold tracking-[0.18em] text-emerald-200/65 uppercase">
                 More
               </h3>
-              <ul role="list" className="mt-6 flex flex-col gap-2">
+              <ul role="list" className="mt-5 flex flex-col gap-2.5">
                 <li>
                   <Link
                     href="/signal"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     Pricing
                   </Link>
@@ -642,7 +726,7 @@ function SiteFooter() {
                 <li>
                   <Link
                     href="/advertise"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     Advertise
                   </Link>
@@ -652,7 +736,7 @@ function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     href="https://github.com/liweiyi88/onedump"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     onedump
                   </a>
@@ -662,7 +746,7 @@ function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     href="https://github.com/liweiyi88/gosnakego"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     gosnakego
                   </a>
@@ -670,7 +754,7 @@ function SiteFooter() {
                 <li>
                   <a
                     href="mailto:hello@trendshift.io"
-                    className="text-muted-foreground hover:text-primary text-sm"
+                    className="text-sm text-white/60 transition-colors hover:text-white"
                   >
                     Contact us
                   </a>
@@ -679,16 +763,16 @@ function SiteFooter() {
             </div>
 
             <div>
-              <h3 className="text-muted-foreground text-sm font-semibold">
+              <h3 className="text-[11px] font-bold tracking-[0.18em] text-emerald-200/65 uppercase">
                 Social
               </h3>
-              <ul role="list" className="mt-6 flex flex-col gap-2">
+              <ul role="list" className="mt-5 flex flex-col gap-2.5">
                 <li>
                   <a
                     target="_blank"
                     rel="noopener noreferrer"
                     href="https://x.com/trendshift_io"
-                    className="text-muted-foreground hover:text-primary inline-flex items-center gap-2 text-sm"
+                    className="inline-flex items-center gap-2 text-sm text-white/60 transition-colors hover:text-white"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -706,7 +790,7 @@ function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     href="https://github.com/liweiyi88"
-                    className="text-muted-foreground hover:text-primary inline-flex items-center gap-2 text-sm"
+                    className="inline-flex items-center gap-2 text-sm text-white/60 transition-colors hover:text-white"
                   >
                     <Github className="size-4" />
                     GitHub
@@ -717,30 +801,11 @@ function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col items-center justify-center gap-4">
-          <img
-            src="/owl-clap.svg"
-            alt=""
-            width={168}
-            height={168}
-            className="h-auto w-42"
-          />
-          <div className="text-muted-foreground text-center text-xs leading-5">
-            What they build speaks louder than words
-            <div className="mt-1.5">
-              © 2026 Trendshift, created by{" "}
-              <a
-                className="underline"
-                href="https://julianli.co/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Julian Li
-              </a>{" "}
-              with ❤️
-            </div>
-          </div>
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:pr-44 lg:pr-44">
+          <p>© 2026 Trendshift. Built for builders.</p>
+          <p>Open-source momentum, live.</p>
         </div>
+      </div>
       </div>
     </footer>
   );
@@ -771,58 +836,36 @@ export function SiteChrome({
   }, [pathname]);
 
   const navLinkClass = (active: boolean) =>
-    `group focus-ring relative rounded-md px-3 py-2 text-sm font-medium transition-colors outline-none ${
-      active ? "text-primary" : "text-foreground hover:text-primary"
+    `group focus-ring relative inline-flex h-9 items-center rounded-xl px-3 text-[13px] font-semibold transition-all outline-none ${
+      active
+        ? "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.16)]"
+        : "text-muted-foreground hover:bg-resting/75 hover:text-foreground"
     }`;
-
-  const sparkle = (
-    <span
-      className={`bg-primary absolute -bottom-1 left-0 h-0.5 w-full origin-left rounded-full transition-transform ${
-        pathname.startsWith("/signal") ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-      }`}
-    />
-  );
-  const advertiseUnderline = (
-    <span
-      className={`bg-primary absolute -bottom-1 left-0 h-0.5 w-full origin-left rounded-full transition-transform ${
-        pathname.startsWith("/advertise") ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-      }`}
-    />
-  );
 
   return (
     <div className="bg-field flex min-h-screen flex-col">
       {/* Header */}
-      <div className="pointer-events-none sticky top-0 z-40 lg:relative">
+      <div className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-4 lg:px-6">
         <nav
           aria-label="Main"
-          className="bg-secondary/80 border-primary/15 pointer-events-auto border-b backdrop-blur-sm"
+          className="border-border/70 bg-card/80 pointer-events-auto mx-auto max-w-[1500px] rounded-2xl border shadow-[0_18px_50px_-36px_hsl(var(--scrim)/0.55)] backdrop-blur-xl"
         >
-          <div className="mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative flex h-16 items-center justify-between gap-4 lg:grid lg:grid-cols-[minmax(160px,1fr)_minmax(0,48rem)_auto]">
-              <div className="w-30 font-semibold sm:w-40">
-                <Link href="/" aria-label="Trendshift home">
-                  <img
-                    src="/trendshift-logo.svg"
-                    alt="Trendshift"
-                    width={160}
-                    height={64}
-                    className="h-16 w-auto dark:invert dark:hue-rotate-180"
-                  />
-                </Link>
+          <div className="px-3 sm:px-4">
+            <div className="relative flex h-16 items-center justify-between gap-3 lg:grid lg:grid-cols-[minmax(170px,1fr)_minmax(0,42rem)_auto]">
+              <div className="min-w-0">
+                <BrandMark />
               </div>
 
               <HeaderSearch />
 
-              <div className="flex items-center gap-2 sm:gap-3 lg:justify-self-end">
-                <nav className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-2 lg:justify-self-end">
+                <nav className="hidden shrink-0 items-center gap-1 lg:flex xl:gap-1.5">
                   <Link
                     href="/signal"
                     aria-current={pathname.startsWith("/signal") ? "page" : undefined}
                     className={navLinkClass(pathname.startsWith("/signal"))}
                   >
                     Signal
-                    {sparkle}
                   </Link>
                   <Link
                     href="/advertise"
@@ -830,7 +873,6 @@ export function SiteChrome({
                     className={navLinkClass(pathname.startsWith("/advertise"))}
                   >
                     Advertise
-                    {advertiseUnderline}
                   </Link>
                   <HeaderScanControl />
                 </nav>
@@ -839,12 +881,12 @@ export function SiteChrome({
                   <HeaderScanControl compact />
                 </div>
 
-                <div className="hidden items-center gap-2 lg:flex">
+                <div className="hidden items-center gap-1.5 lg:flex">
                   <button
                     type="button"
                     onClick={toggleTheme}
                     aria-label="Toggle color theme"
-                    className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 items-center justify-center rounded-md transition-colors"
+                    className="border-border/70 bg-card/70 text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 items-center justify-center rounded-xl border transition-all hover:-translate-y-0.5"
                   >
                     {theme === "dark" ? (
                       <Sun className="size-4" />
@@ -853,13 +895,13 @@ export function SiteChrome({
                     )}
                   </button>
                   {user ? (
-                    <div className="border-border bg-background flex h-8 items-center gap-1.5 rounded-md border px-1.5">
+                    <div className="border-border/70 bg-resting/50 flex h-9 items-center gap-1.5 rounded-xl border pr-1 pl-1.5">
                       <UserAvatar
                         username={user.username}
                         avatarUrl={user.avatarUrl}
                         size={20}
                       />
-                      <span className="text-foreground hidden max-w-[100px] truncate text-xs font-medium sm:inline">
+                      <span className="text-foreground hidden max-w-[100px] truncate text-xs font-semibold sm:inline">
                         {user.username}
                       </span>
                       <button
@@ -867,7 +909,7 @@ export function SiteChrome({
                         onClick={signOut}
                         title="Sign out"
                         aria-label="Sign out"
-                        className="text-muted-foreground hover:bg-accent hover:text-foreground rounded p-1"
+                        className="text-muted-foreground hover:bg-card hover:text-foreground rounded-lg p-1.5 transition-colors"
                       >
                         <LogOut className="size-3.5" />
                       </button>
@@ -875,19 +917,19 @@ export function SiteChrome({
                   ) : (
                     <Link
                       href="/login"
-                      className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors"
+                      className="btn-primary focus-ring inline-flex h-9 items-center justify-center rounded-xl px-4 text-[13px] font-semibold outline-none"
                     >
                       Sign in
                     </Link>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 xl:hidden">
+                <div className="flex items-center gap-1.5 xl:hidden">
                   <button
                     type="button"
                     onClick={() => setSearchOpen(true)}
                     aria-label="Open search"
-                    className="border-border bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground flex items-center rounded border p-2 lg:hidden"
+                    className="border-border/70 bg-card/70 text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 items-center justify-center rounded-xl border transition-colors lg:hidden"
                   >
                     <Search className="size-4" />
                   </button>
@@ -896,7 +938,7 @@ export function SiteChrome({
                     onClick={() => setMobileMenuOpen((v) => !v)}
                     aria-label="Toggle navigation menu"
                     aria-expanded={mobileMenuOpen}
-                    className="border-border bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground flex items-center rounded border p-2"
+                    className="border-border/70 bg-card/70 text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 items-center justify-center rounded-xl border transition-colors"
                   >
                     {mobileMenuOpen ? (
                       <X className="size-4" />
@@ -911,7 +953,7 @@ export function SiteChrome({
         </nav>
 
         {mobileMenuOpen && (
-          <div className="pointer-events-auto border-b bg-background px-4 py-4 shadow-lg xl:hidden">
+          <div className="border-border/70 bg-card/95 pointer-events-auto mx-auto mt-2 max-w-[1500px] rounded-2xl border p-4 shadow-[0_28px_70px_-36px_hsl(var(--scrim)/0.65)] backdrop-blur-xl xl:hidden">
             <div className="mx-auto max-w-3xl space-y-3">
               <div className="flex items-center justify-between gap-2">
                 {user ? (
@@ -921,13 +963,13 @@ export function SiteChrome({
                       avatarUrl={user.avatarUrl}
                       size={24}
                     />
-                    <span className="text-foreground text-sm font-medium">
+                    <span className="text-foreground text-sm font-semibold">
                       {user.username}
                     </span>
                     <button
                       type="button"
                       onClick={signOut}
-                      className="text-muted-foreground hover:text-foreground text-xs underline"
+                      className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-4"
                     >
                       Sign out
                     </button>
@@ -936,23 +978,23 @@ export function SiteChrome({
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex h-8 items-center rounded-md px-3 text-sm font-medium"
+                    className="btn-primary inline-flex h-9 items-center rounded-xl px-4 text-sm font-semibold"
                   >
                     Sign in
                   </Link>
                 )}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <Link
                     href="/signal"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-foreground hover:text-primary text-sm font-medium"
+                    className="text-muted-foreground hover:bg-resting hover:text-foreground rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
                   >
                     Signal
                   </Link>
                   <Link
                     href="/advertise"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-foreground hover:text-primary text-sm font-medium"
+                    className="text-muted-foreground hover:bg-resting hover:text-foreground rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
                   >
                     Advertise
                   </Link>
@@ -960,7 +1002,7 @@ export function SiteChrome({
                     type="button"
                     onClick={toggleTheme}
                     aria-label="Toggle color theme"
-                    className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-8 items-center justify-center rounded-md"
+                    className="border-border/70 bg-card text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 items-center justify-center rounded-xl border transition-colors"
                   >
                     {theme === "dark" ? (
                       <Sun className="size-4" />
@@ -976,7 +1018,7 @@ export function SiteChrome({
                   setMobileMenuOpen(false);
                   openScanner();
                 }}
-                className="border-primary/35 bg-primary/10 text-primary focus-ring inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border text-sm font-semibold"
+                className="border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 focus-ring inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-colors"
               >
                 <ShieldCheck className="size-4" />
                 Security Scan All Repositories
@@ -990,16 +1032,16 @@ export function SiteChrome({
       {/* Main */}
       <main className="bg-field">
         {variant === "grid" && (
-          <div className="border-border/60 bg-background/95 sticky top-16 z-30 flex items-center border-b backdrop-blur-md lg:hidden">
-            <div className="relative min-w-0 flex-1 overflow-x-auto py-2.5">
-              <div className="mx-auto flex w-max items-center gap-4 px-4">
+          <div className="border-border/60 bg-background/85 sticky top-[5.2rem] z-30 flex items-center border-y backdrop-blur-xl lg:hidden">
+            <div className="relative min-w-0 flex-1 overflow-x-auto py-2">
+              <div className="mx-auto flex w-max items-center gap-2 px-4">
                 <a
                   href={SPONSORS[0].url}
                   target="_blank"
                   rel="sponsored noreferrer"
-                  className="group flex shrink-0 items-center gap-1.5 rounded-full bg-sky-500/8 px-3 py-1 ring-1 ring-sky-500/25 ring-inset transition-colors hover:bg-sky-500/15"
+                  className="group flex shrink-0 items-center gap-1.5 rounded-full bg-sky-500/8 px-3 py-1.5 ring-1 ring-sky-500/25 ring-inset transition-colors hover:bg-sky-500/15"
                 >
-                  <span className="bg-background flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded">
+                  <span className="bg-background flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md">
                     <img
                       src={SPONSORS[0].logo}
                       alt=""
@@ -1008,7 +1050,7 @@ export function SiteChrome({
                       className="h-3.5 w-3.5 object-contain"
                     />
                   </span>
-                  <span className="text-foreground text-xs font-medium">
+                  <span className="text-foreground text-xs font-semibold">
                     {SPONSORS[0].name}
                   </span>
                 </a>
@@ -1016,9 +1058,9 @@ export function SiteChrome({
                   href={SPONSORS[1].url}
                   target="_blank"
                   rel="sponsored noreferrer"
-                  className="group flex shrink-0 items-center gap-1.5 rounded-full bg-violet-500/8 px-3 py-1 ring-1 ring-violet-500/25 ring-inset transition-colors hover:bg-violet-500/15"
+                  className="group flex shrink-0 items-center gap-1.5 rounded-full bg-violet-500/8 px-3 py-1.5 ring-1 ring-violet-500/25 ring-inset transition-colors hover:bg-violet-500/15"
                 >
-                  <span className="bg-background flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded">
+                  <span className="bg-background flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-md">
                     <img
                       src={SPONSORS[1].logo}
                       alt=""
@@ -1027,7 +1069,7 @@ export function SiteChrome({
                       className="h-3.5 w-3.5 object-contain"
                     />
                   </span>
-                  <span className="text-foreground text-xs font-medium">
+                  <span className="text-foreground text-xs font-semibold">
                     {SPONSORS[1].name}
                   </span>
                 </a>
@@ -1037,10 +1079,10 @@ export function SiteChrome({
         )}
 
         {variant === "grid" ? (
-          <div className="mx-auto px-4 pt-12 pb-4 sm:px-6 lg:px-8 lg:pb-6">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-8 xl:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:gap-x-10">
+          <div className="mx-auto max-w-[1500px] px-3 pt-5 pb-4 sm:px-4 lg:px-6 lg:pt-6 lg:pb-8">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-6 xl:grid-cols-[248px_minmax(0,1fr)_300px] 2xl:gap-x-8">
               <div className="hidden xl:block">
-                <aside className="sticky top-6 flex flex-col gap-6">
+                <aside className="sticky top-[5.75rem] flex flex-col gap-5">
                   <SidebarNav />
                   <SidebarSignalCarousel posts={signalPosts} />
                 </aside>
@@ -1052,7 +1094,7 @@ export function SiteChrome({
               </div>
 
               <aside className="hidden lg:block">
-                <div className="sticky top-6 flex flex-col gap-4">
+                <div className="sticky top-[5.75rem] flex flex-col gap-4">
                   <FeaturedRail />
                 </div>
               </aside>

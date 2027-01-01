@@ -168,42 +168,53 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
         aria-expanded={open}
         aria-label="Scan inside project"
         title="Filter and scan repositories in this project"
-        className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors"
+        className="focus-ring group relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-[linear-gradient(135deg,#f59e0b,#ea580c_55%,#e11d48)] px-3.5 text-xs font-bold text-white whitespace-nowrap shadow-[0_10px_24px_-12px_rgba(234,88,12,0.8)] transition-all outline-none hover:-translate-y-0.5 hover:brightness-105"
       >
-        <ShieldCheck className="size-3.5 shrink-0" />
-        <span>Scan</span>
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.28),transparent_45%)]"
+        />
+        <ShieldCheck className="relative size-3.5 shrink-0" />
+        <span className="relative">Scan</span>
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label="Project scan filter"
-          className="bg-card border-border shadow-overlay absolute top-full right-0 z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-xl border p-3"
+          className="surface-card bg-card shadow-overlay absolute top-full right-0 z-50 mt-2.5 w-[23rem] max-w-[calc(100vw-2rem)] rounded-2xl p-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-foreground text-sm font-semibold">Scan inside project</p>
-              <p className="text-muted-foreground text-[11px]">
-                Filter a repository or scan the whole project
-              </p>
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#f59e0b,#ea580c_55%,#e11d48)] text-white shadow-[0_8px_18px_-10px_rgba(234,88,12,0.8)]">
+                <ShieldCheck className="size-4.5" />
+              </span>
+              <div>
+                <p className="text-foreground text-sm font-semibold tracking-[-0.01em]">
+                  Scan inside project
+                </p>
+                <p className="text-muted-foreground text-[11px]">
+                  Filter a repository or scan the whole project
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => void loadOverview(true)}
               disabled={loading}
               aria-label="Refresh project scan status"
-              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-ring inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-60"
+              className="text-muted-foreground hover:border-primary/30 hover:bg-accent hover:text-foreground focus-ring inline-flex size-8 items-center justify-center rounded-lg border border-border/70 bg-background/60 transition-all disabled:opacity-60"
             >
               <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
 
           {summary && (
-            <div className="bg-resting/60 mt-2.5 flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[11px]">
-              <span className="text-foreground font-medium">
+            <div className="border-border/60 bg-resting/50 mt-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-[11px]">
+              <span className="text-foreground font-semibold">
                 {summary.scanned} / {summary.total_repositories} scanned
               </span>
-              <span className="text-muted-foreground flex items-center gap-1">
+              <span className="text-muted-foreground flex items-center gap-1.5">
                 {active ? (
                   <>
                     <Loader2 className="text-primary size-3 animate-spin" />
@@ -211,7 +222,7 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="size-3 text-emerald-600" />
+                    <CheckCircle2 className="size-3 text-emerald-600 dark:text-emerald-400" />
                     {summary.total_findings} findings
                   </>
                 )}
@@ -223,7 +234,7 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={() => void handleScanAll()}
             disabled={startingAll || loading || active || !overview}
-            className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring mt-2.5 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md px-3 text-xs font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60"
+            className="focus-ring mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#f59e0b,#ea580c_55%,#e11d48)] px-3 text-xs font-bold text-white shadow-[0_12px_26px_-14px_rgba(234,88,12,0.85)] transition-all outline-none hover:-translate-y-0.5 hover:brightness-105 disabled:pointer-events-none disabled:opacity-60"
           >
             {startingAll || active ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -237,8 +248,8 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
                 : `Scan all project repositories${summary ? ` (${summary.total_repositories})` : ""}`}
           </button>
 
-          <div className="relative mt-2.5">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
+          <div className="relative mt-3">
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2" />
             <input
               ref={inputRef}
               type="search"
@@ -246,7 +257,7 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
               onChange={(event) => setFilter(event.target.value)}
               placeholder="Filter repositories in this project..."
               aria-label="Filter repositories in this project"
-              className="focus-ring border-border bg-background text-foreground placeholder:text-muted-foreground flex h-8 w-full rounded-md border pr-2.5 pl-7 text-xs outline-none"
+              className="focus-ring border-border/70 bg-background/70 text-foreground placeholder:text-muted-foreground/75 flex h-9 w-full rounded-xl border pr-3 pl-8 text-xs outline-none transition-colors focus:border-primary/40"
             />
           </div>
 
@@ -257,14 +268,14 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
             </p>
           )}
 
-          <ul className="divide-border/70 mt-2 max-h-64 divide-y overflow-y-auto rounded-lg border">
+          <ul className="border-border/60 bg-background/40 mt-3 max-h-64 space-y-1 overflow-y-auto rounded-xl border p-1.5">
             {loading && !overview ? (
-              <li className="text-muted-foreground flex items-center justify-center gap-2 px-3 py-6 text-xs">
+              <li className="text-muted-foreground flex items-center justify-center gap-2 px-3 py-8 text-xs">
                 <Loader2 className="size-3.5 animate-spin" />
                 Loading project repositories...
               </li>
             ) : filteredRepositories.length === 0 ? (
-              <li className="text-muted-foreground px-3 py-6 text-center text-xs">
+              <li className="text-muted-foreground px-3 py-8 text-center text-xs">
                 {overview ? "No repository matches this filter." : "No repositories available."}
               </li>
             ) : (
@@ -275,19 +286,19 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
                     <button
                       type="button"
                       onClick={() => handleOpenRepository(repository)}
-                      className="focus-ring hover:bg-accent/60 flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left transition-colors"
+                      className="focus-ring hover:border-primary/20 hover:bg-card flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 text-left transition-all"
                     >
                       <span className="min-w-0">
-                        <span className="text-foreground block truncate text-xs font-medium">
+                        <span className="text-foreground block truncate text-xs font-semibold">
                           {repository.full_name}
                         </span>
-                        <span className="text-muted-foreground mt-0.5 flex items-center gap-1 text-[10px]">
+                        <span className="text-muted-foreground mt-1 flex items-center gap-1 text-[10px]">
                           <Clock className="size-2.5" />
                           Open report &amp; scan
                         </span>
                       </span>
                       <span
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${status.className}`}
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-current/15 px-2 py-1 text-[10px] font-semibold ${status.className}`}
                       >
                         {repository.scan?.overall_status === "critical" && (
                           <ShieldAlert className="size-2.5" />
@@ -302,7 +313,7 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
           </ul>
 
           {overview && (
-            <div className="text-muted-foreground mt-2 flex items-center justify-between text-[10px]">
+            <div className="text-muted-foreground mt-3 flex items-center justify-between gap-3 text-[10px]">
               <span>
                 Showing {filteredRepositories.length} of {overview.repositories.length} repositories
               </span>
@@ -312,7 +323,7 @@ export function HeaderScanControl({ compact = false }: { compact?: boolean }) {
                   setOpen(false);
                   openScanner();
                 }}
-                className="text-primary font-semibold hover:underline"
+                className="text-primary shrink-0 font-semibold underline-offset-4 hover:underline"
               >
                 Full scan dashboard
               </button>

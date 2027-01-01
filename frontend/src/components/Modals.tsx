@@ -47,15 +47,17 @@ export function SearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-16 backdrop-blur-xs"
+      className="animate-fade-in-fast fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-16 backdrop-blur-md"
       onClick={() => setSearchOpen(false)}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-xl border bg-background shadow-2xl"
+        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-2xl overflow-hidden rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b px-4 py-3">
-          <Search className="size-4 text-muted-foreground" />
+        <div className="border-border/60 flex items-center gap-3 border-b px-5 py-4">
+          <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-xl">
+            <Search className="size-4" />
+          </span>
           <input
             autoFocus
             value={query}
@@ -65,22 +67,22 @@ export function SearchModal() {
                 ? "Ask AI: e.g. open-source alternatives to Retool for internal dashboards..."
                 : "Search repositories, developers..."
             }
-            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="text-foreground placeholder:text-muted-foreground/75 w-full bg-transparent text-[15px] outline-none"
           />
-          {loading && <Loader2 className="size-4 animate-spin text-primary" />}
+          {loading && <Loader2 className="text-primary size-4 shrink-0 animate-spin" />}
           <button
             type="button"
             onClick={() => setSearchOpen(false)}
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="text-muted-foreground hover:bg-resting hover:text-foreground shrink-0 rounded-xl p-2 transition-colors"
             aria-label="Close search"
           >
             <X className="size-4" />
           </button>
         </div>
 
-        <div className="max-h-[420px] overflow-y-auto divide-y">
+        <div className="max-h-[440px] space-y-1 overflow-y-auto p-2">
           {results.length === 0 && !loading ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">
+            <div className="text-muted-foreground p-10 text-center text-sm">
               No matching repositories found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -92,25 +94,25 @@ export function SearchModal() {
                   setSearchOpen(false);
                   openRepoModal(repo.id);
                 }}
-                className="flex w-full items-start justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-accent/60"
+                className="hover:bg-resting/75 group flex w-full items-start justify-between gap-4 rounded-xl px-3.5 py-3 text-left transition-colors"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm text-foreground truncate">
+                    <span className="text-foreground group-hover:text-primary truncate text-sm font-semibold tracking-[-0.01em] transition-colors">
                       {repo.fullName}
                     </span>
                     {repo.language && (
-                      <span className="rounded bg-resting px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                      <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[10px] font-semibold">
                         {repo.language}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                  <p className="text-muted-foreground mt-1 line-clamp-1 text-xs leading-relaxed">
                     {repo.description || "No description"}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-1 text-xs font-medium text-foreground tabular-nums">
-                  <Star className="size-3.5 text-amber-400 fill-amber-400" />
+                <div className="text-foreground flex shrink-0 items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-amber-700 dark:text-amber-300">
+                  <Star className="size-3.5 fill-current" />
                   <span>{repo.starsFormatted}</span>
                 </div>
               </button>
@@ -118,9 +120,11 @@ export function SearchModal() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t bg-resting/60 px-4 py-2 text-xs text-muted-foreground">
+        <div className="border-border/60 bg-resting/50 text-muted-foreground flex items-center justify-between border-t px-5 py-2.5 text-xs">
           <span>Live data from Trendshift &amp; GitHub Search API</span>
-          <span className="font-mono">ESC to close</span>
+          <span className="border-border/70 bg-card rounded-md border px-2 py-0.5 font-mono text-[10px]">
+            ESC to close
+          </span>
         </div>
       </div>
     </div>
@@ -154,32 +158,37 @@ export function SubmitRepoModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+      className="animate-fade-in-fast fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md"
       onClick={() => {
         setSubmitOpen(false);
         setSubmitted(null);
       }}
     >
       <div
-        className="w-full max-w-md rounded-xl border bg-background p-5 shadow-2xl"
+        className="surface-card bg-card shadow-overlay animate-modal-in w-full max-w-md rounded-2xl p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">
-            Submit repository
-          </h3>
+          <div className="flex items-center gap-2.5">
+            <span className="bg-primary/10 text-primary grid size-9 place-items-center rounded-xl">
+              <Plus className="size-4.5" />
+            </span>
+            <h3 className="text-foreground text-base font-semibold tracking-[-0.015em]">
+              Submit repository
+            </h3>
+          </div>
           <button
             type="button"
             onClick={() => {
               setSubmitOpen(false);
               setSubmitted(null);
             }}
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent"
+            className="text-muted-foreground hover:bg-resting hover:text-foreground rounded-xl p-2 transition-colors"
           >
             <X className="size-4" />
           </button>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="text-muted-foreground mt-3 text-xs leading-relaxed">
           Enter any public GitHub repository (<span className="font-mono">owner/repo</span> or full URL) to index its live stats into your feed.
         </p>
 
@@ -188,12 +197,12 @@ export function SubmitRepoModal() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="e.g. vercel/next.js or https://github.com/owner/repo"
-            className="w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+            className="focus-ring border-border/70 bg-background/70 text-foreground placeholder:text-muted-foreground/75 focus:border-primary/50 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
             required
           />
           {error && <p className="text-xs text-red-500">{error}</p>}
           {submitted && (
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
               <div className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="size-4" />
                 <span>Added {submitted.fullName} ({submitted.starsFormatted} stars)</span>
@@ -215,7 +224,7 @@ export function SubmitRepoModal() {
                   href={submitted.githubUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
                 >
                   GitHub <ExternalLink className="size-3" />
                 </a>
@@ -226,14 +235,14 @@ export function SubmitRepoModal() {
             <button
               type="button"
               onClick={() => setSubmitOpen(false)}
-              className="rounded-lg border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent"
+              className="btn-ghost h-10 rounded-xl px-4 text-xs font-semibold"
             >
               Close
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+              className="btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold disabled:opacity-60"
             >
               {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
               <span>Submit</span>

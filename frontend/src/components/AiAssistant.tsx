@@ -139,15 +139,15 @@ export function AiAssistant() {
       {open && (
         <section
           aria-label={formattedName ? `Hi ${formattedName} AI Assistant` : "Trendshift AI Assistant"}
-          className="bg-card text-card-foreground border-border fixed right-4 bottom-36 z-50 flex max-h-[min(560px,calc(100vh-10rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border shadow-2xl lg:right-6 lg:bottom-20"
+          className="surface-card bg-card shadow-overlay fixed right-4 bottom-36 z-50 flex max-h-[min(560px,calc(100vh-10rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl lg:right-6 lg:bottom-20"
         >
-          <header className="border-border bg-band flex items-center justify-between border-b px-4 py-3">
+          <header className="border-border/60 bg-resting/50 flex items-center justify-between border-b px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="bg-primary text-primary-foreground inline-flex size-8 items-center justify-center rounded-lg">
+              <span className="bg-primary text-primary-foreground inline-flex size-9 items-center justify-center rounded-xl shadow-[0_8px_18px_-10px_hsl(var(--primary)/0.8)]">
                 <Sparkles className="size-4" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold leading-tight">
+                <h2 className="text-sm leading-tight font-semibold tracking-[-0.01em]">
                   {formattedName ? `Hi ${formattedName} · AI` : "Trendshift AI"}
                 </h2>
                 <p className="text-muted-foreground text-[11px]">
@@ -161,7 +161,7 @@ export function AiAssistant() {
                 onClick={handleReset}
                 title="Reset conversation"
                 aria-label="Reset conversation"
-                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-ring inline-flex size-8 items-center justify-center rounded-md transition-colors"
+                className="text-muted-foreground hover:bg-resting hover:text-foreground focus-ring inline-flex size-8 items-center justify-center rounded-lg transition-colors"
               >
                 <RotateCcw className="size-4" />
               </button>
@@ -170,7 +170,7 @@ export function AiAssistant() {
                 onClick={() => setOpen(false)}
                 title="Close AI Assistant"
                 aria-label="Close AI Assistant"
-                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-ring inline-flex size-8 items-center justify-center rounded-md transition-colors"
+                className="text-muted-foreground hover:bg-resting hover:text-foreground focus-ring inline-flex size-8 items-center justify-center rounded-lg transition-colors"
               >
                 <X className="size-4" />
               </button>
@@ -256,7 +256,7 @@ export function AiAssistant() {
 
           <form
             onSubmit={handleSubmit}
-            className="border-border bg-card flex items-center gap-2 border-t p-3"
+            className="border-border/60 bg-card flex items-center gap-2 border-t p-3"
           >
             <input
               ref={inputRef}
@@ -265,13 +265,13 @@ export function AiAssistant() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about repos, topics, stats..."
               disabled={loading}
-              className="border-border bg-field text-foreground placeholder:text-muted-foreground focus-ring min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none"
+              className="border-border/70 bg-field text-foreground placeholder:text-muted-foreground/75 focus:border-primary/45 focus-ring h-10 min-w-0 flex-1 rounded-xl border px-3 text-sm outline-none transition-colors"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send message"
-              className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-50"
+              className="btn-primary focus-ring inline-flex size-10 shrink-0 items-center justify-center rounded-xl transition-all disabled:opacity-50"
             >
               <Send className="size-4" />
             </button>
@@ -284,10 +284,10 @@ export function AiAssistant() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? `Close ${buttonLabel}` : `Open ${buttonLabel}`}
         aria-expanded={open}
-        className="bg-primary text-primary-foreground hover:bg-primary-hover focus-ring fixed right-4 bottom-20 z-40 inline-flex max-w-[200px] items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] lg:right-6 lg:bottom-6"
+        className="btn-primary focus-ring fixed right-4 bottom-24 z-40 inline-flex max-w-[200px] items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition-all hover:scale-[1.03] active:scale-[0.98] max-sm:size-12 max-sm:justify-center max-sm:rounded-full max-sm:p-0 sm:bottom-20 lg:right-6 lg:bottom-6"
       >
         {open ? <X className="size-4 shrink-0" /> : <Bot className="size-4 shrink-0" />}
-        <span className="truncate">{buttonLabel}</span>
+        <span className="hidden truncate sm:inline">{buttonLabel}</span>
       </button>
     </>
   );
