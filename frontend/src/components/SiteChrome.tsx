@@ -494,70 +494,113 @@ function FeaturedRail() {
   return (
     <>
       <div className="surface-card animate-in fade-in duration-normal overflow-hidden rounded-2xl">
-        <div className="from-primary/[0.08] border-border/60 flex items-center gap-2 border-b bg-gradient-to-r to-transparent px-4 py-3">
-          <span
+        <div className="from-primary/[0.12] border-border/60 relative overflow-hidden border-b bg-gradient-to-br via-card to-amber-400/[0.12] px-4 py-4">
+          <div
             aria-hidden="true"
-            className="inline-block size-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+            className="pointer-events-none absolute -top-10 -right-8 size-28 rounded-full bg-amber-400/25 blur-2xl"
           />
-          <h3 className="text-muted-foreground text-[10px] font-bold tracking-[0.18em] uppercase">
-            Featured
-          </h3>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-12 -left-6 size-24 rounded-full bg-primary/15 blur-2xl"
+          />
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(158_62%_32%))] text-primary-foreground grid size-8 shrink-0 place-items-center rounded-xl shadow-[0_8px_18px_-10px_hsl(var(--primary)/0.8)]">
+                <Sparkles className="size-4" />
+              </span>
+              <div>
+                <h3 className="font-display text-[1.35rem] leading-none font-normal tracking-[-0.01em]">
+                  Featured
+                </h3>
+                <p className="text-muted-foreground mt-1 text-[9px] font-bold tracking-[0.18em] uppercase">
+                  Partner spotlight
+                </p>
+              </div>
+            </div>
+            <span className="text-muted-foreground border-border/70 bg-card/75 rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] uppercase backdrop-blur">
+              Sponsored
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-2 p-2.5">
+        <div className="flex flex-col gap-2.5 p-2.5">
           {SPONSORS.map((sp) => (
             <a
               key={sp.name}
               href={sp.url}
               target="_blank"
               rel="sponsored noreferrer"
-              className={`group flex items-start gap-2.5 rounded-xl p-2.5 ring-1 transition-all hover:-translate-y-0.5 ${sp.ringClass}`}
+              className={`group relative flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3 ring-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-22px_hsl(var(--scrim)/0.6)] ${sp.ringClass}`}
             >
-              <div className="bg-background ring-border/60 group-hover:ring-primary/25 flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm ring-1 transition-shadow">
-                <img
-                  src={sp.logo}
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="h-6 w-6 object-contain"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-foreground text-sm font-semibold tracking-[-0.01em]">
-                    {sp.name}
-                  </span>
-                  <ArrowUpRight className="text-muted-foreground size-[11px] opacity-40 transition-[opacity,transform] group-hover:translate-x-0.5 group-hover:opacity-100" />
-                </div>
-                {sp.badge && (
-                  <p className="text-label -ml-1.25 mt-0.5 leading-5 text-balance">
-                    <span
-                      className={`box-decoration-clone rounded-sm px-1.25 py-px ${sp.badgeClass}`}
-                    >
-                      {sp.badge}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="bg-background ring-border/60 group-hover:ring-primary/25 flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm ring-1 transition-shadow">
+                    <img
+                      src={sp.logo}
+                      alt=""
+                      width={26}
+                      height={26}
+                      className="size-[26px] object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-foreground block truncate text-sm font-bold tracking-[-0.01em]">
+                      {sp.name}
                     </span>
-                  </p>
-                )}
-                <p className="text-foreground/85 mt-0.5 text-xs leading-relaxed">
-                  {sp.description}
-                </p>
+                    {sp.badge && (
+                      <span
+                        className={`mt-0.5 inline-block rounded-full px-2 py-px text-[10px] font-semibold ${sp.badgeClass}`}
+                      >
+                        {sp.badge}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="bg-card/85 text-muted-foreground ring-border/60 group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary inline-flex size-7 shrink-0 items-center justify-center rounded-full shadow-sm ring-1 transition-all group-hover:translate-x-0.5">
+                  <ArrowUpRight className="size-3.5" />
+                </span>
               </div>
+              <p className="text-foreground/80 text-xs leading-relaxed">
+                {sp.description}
+              </p>
             </a>
           ))}
         </div>
-        <div className="border-border/60 flex flex-col border-t px-4 py-3.5">
-          <p className="text-foreground text-sm leading-snug font-semibold">
-            300K+ monthly visitors
-          </p>
-          <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
-            Want to advertise your product to high-intent tech audiences at a
-            simple, flat rate?
-          </p>
-          <Link
-            href="/advertise"
-            className="border-border/80 bg-background/60 text-foreground hover:border-primary/40 hover:bg-primary hover:text-primary-foreground mt-3 inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5"
-          >
-            Advertise on Trendshift
-          </Link>
+        <div className="px-2.5 pb-2.5">
+          <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(150deg,#0d2118,#143425_55%,#1b4630)] p-4 text-white shadow-[0_20px_44px_-26px_rgba(6,43,26,0.85)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-14 -right-8 size-32 rounded-full bg-emerald-300/15 blur-2xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-16 -left-8 size-28 rounded-full bg-amber-300/15 blur-2xl"
+            />
+            <div className="relative">
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.18em] text-emerald-200/70 uppercase">
+                <Megaphone className="size-3" />
+                Advertise here
+              </span>
+              <p className="mt-2 flex items-baseline gap-1.5">
+                <span className="font-display text-[2rem] leading-none font-normal text-white">
+                  300K+
+                </span>
+                <span className="text-[11px] font-medium text-emerald-100/80">
+                  monthly visitors
+                </span>
+              </p>
+              <p className="mt-2 text-[11.5px] leading-relaxed text-white/60">
+                Reach high-intent builders and tech audiences at a simple, flat
+                rate.
+              </p>
+              <Link
+                href="/advertise"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-300 px-3.5 py-1.5 text-[11px] font-bold text-[#1a2b1f] transition-all hover:-translate-y-0.5 hover:bg-amber-200 hover:shadow-[0_10px_24px_-12px_rgba(252,211,77,0.85)]"
+              >
+                Advertise on Trendshift
+                <ArrowUpRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 
