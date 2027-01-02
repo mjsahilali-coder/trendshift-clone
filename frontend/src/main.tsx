@@ -5,7 +5,10 @@ import {
   AppErrorBoundary,
   reloadOnceForChunkError,
 } from "./components/AppErrorBoundary";
+import { installGlobalErrorReporting } from "./services/errorReporting";
 import "./index.css";
+
+installGlobalErrorReporting();
 
 // Vite fires this when a lazy chunk fails to load (e.g. a tab opened before a
 // new deploy). Reload once so the browser fetches the current build; if the

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ClientErrorController;
 use App\Http\Controllers\Api\DeveloperController;
 use App\Http\Controllers\Api\GithubTrendingController;
 use App\Http\Controllers\Api\HealthController;
@@ -50,6 +51,10 @@ Route::middleware('throttle:180,1,reads')->group(function () {
 
     Route::get('/stats/languages', [StatsController::class, 'languages']);
     Route::post('/assistant', [AssistantController::class, 'chat']);
+});
+
+Route::middleware('throttle:10,1,client-errors')->group(function () {
+    Route::post('/client-errors', [ClientErrorController::class, 'store']);
 });
 
 Route::middleware('throttle:20,10,security-scan')->group(function () {

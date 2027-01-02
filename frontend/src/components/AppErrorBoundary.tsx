@@ -1,4 +1,5 @@
 import React from "react";
+import { reportClientError } from "@/services/errorReporting";
 
 const CHUNK_RELOAD_KEY = "ts_chunk_reload_at";
 const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
@@ -47,6 +48,11 @@ export class AppErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: unknown): void {
+    reportClientError({
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      source: "error-boundary",
+    });
     if (isChunkLoadError(error) && reloadOnceForChunkError()) {
       window.location.reload();
     }
