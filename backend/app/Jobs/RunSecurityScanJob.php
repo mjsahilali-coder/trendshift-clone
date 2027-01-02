@@ -46,7 +46,15 @@ class RunSecurityScanJob implements ShouldQueue
             DB::transaction(function () use ($scan, $result, $started): void {
                 $scan->findings()->delete();
 
+                $fingerprints = [];
                 foreach ($result['findings'] as $finding) {
+                    $fingerprint = (string) ($finding['fingerprint'] ?? '');
+                    if ($fingerprint !== '') {
+                        if (isset($fingerprints[$fingerprint])) {
+                            continue;
+                        }
+                        $fingerprints[$fingerprint] = true;
+                    }
                     $scan->findings()->create($finding);
                 }
 
