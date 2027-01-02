@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\DispatchBulkSecurityScansJob;
 use App\Jobs\RunSecurityScanJob;
 use App\Models\Repository;
 use App\Models\SecurityScan;
 use App\Models\SecurityScanFinding;
 use App\Models\User;
+use App\Services\Security\RepositorySecurityScanner;
 use App\Services\TrendshiftService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -304,6 +306,7 @@ class SecurityScanController extends Controller
             $requester = $this->optionalUser($request);
             $repositories = Repository::query()
                 ->orderByDesc('stars')
+                ->orderBy('id')
                 ->get(['id', 'full_name']);
 
             $activeRepositoryIds = SecurityScan::query()
@@ -312,9 +315,17 @@ class SecurityScanController extends Controller
                 ->map(fn ($id): string => (string) $id)
                 ->flip();
 
-            $started = 0;
+            $previousScanIds = SecurityScan::query()
+                ->where('status', SecurityScan::STATUS_COMPLETED)
+                ->selectRaw('repository_id, MAX(id) as id')
+                ->groupBy('repository_id')
+                ->pluck('id', 'repository_id')
+                ->mapWithKeys(fn ($id, $repositoryId): array => [(string) $repositoryId => (int) $id]);
+
+            $now = now();
+            $rows = [];
+            $eligibleIds = [];
             $skipped = 0;
-            $failed = 0;
 
             foreach ($repositories as $repository) {
                 $repositoryId = (string) $repository->id;
@@ -325,40 +336,55 @@ class SecurityScanController extends Controller
                     continue;
                 }
 
-                $previous = SecurityScan::query()
-                    ->where('repository_id', $repositoryId)
-                    ->where('status', SecurityScan::STATUS_COMPLETED)
-                    ->orderByDesc('completed_at')
-                    ->orderByDesc('id')
-                    ->first();
+                $eligibleIds[] = $repositoryId;
+                $rows[] = [
+                    'repository_id' => $repositoryId,
+                    'repository_full_name' => $fullName,
+                    'requested_by' => $requester?->id,
+                    'previous_scan_id' => $previousScanIds->get($repositoryId),
+                    'status' => SecurityScan::STATUS_QUEUED,
+                    'trigger_type' => 'bulk',
+                    'scanner_version' => RepositorySecurityScanner::VERSION,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
 
+            foreach (array_chunk($rows, 50) as $chunk) {
+                SecurityScan::insert($chunk);
+            }
+
+            $scanIds = $eligibleIds === []
+                ? []
+                : SecurityScan::query()
+                    ->whereIn('repository_id', $eligibleIds)
+                    ->where('trigger_type', 'bulk')
+                    ->where('status', SecurityScan::STATUS_QUEUED)
+                    ->orderBy('id')
+                    ->pluck('id')
+                    ->map(fn ($id): int => (int) $id)
+                    ->all();
+
+            if ($scanIds !== []) {
                 try {
-                    $scan = SecurityScan::create([
-                        'repository_id' => $repositoryId,
-                        'repository_full_name' => $fullName,
-                        'requested_by' => $requester?->id,
-                        'previous_scan_id' => $previous?->id,
-                        'status' => SecurityScan::STATUS_QUEUED,
-                        'trigger_type' => 'bulk',
-                        'scanner_version' => \App\Services\Security\RepositorySecurityScanner::VERSION,
-                    ]);
-
-                    try {
-                        RunSecurityScanJob::dispatch($scan->id);
-                        $started++;
-                        $activeRepositoryIds->put($repositoryId, true);
-                    } catch (Throwable) {
-                        $failed++;
-                        $scan->update([
-                            'status' => SecurityScan::STATUS_FAILED,
-                            'completed_at' => now(),
-                            'error_message' => 'Unable to queue the security scan. Please try again later.',
-                        ]);
-                    }
+                    DispatchBulkSecurityScansJob::dispatch($scanIds);
                 } catch (Throwable) {
-                    $failed++;
+                    SecurityScan::query()
+                        ->whereIn('id', $scanIds)
+                        ->update([
+                            'status' => SecurityScan::STATUS_FAILED,
+                            'completed_at' => $now,
+                            'error_message' => 'Unable to queue the security scan. Please try again later.',
+                            'updated_at' => $now,
+                        ]);
+
+                    return response()->json([
+                        'message' => 'Unable to queue the security scan. Please try again later.',
+                    ], 500);
                 }
             }
+
+            $started = count($scanIds);
 
             $message = $started > 0
                 ? "Queued {$started} repositories for security scanning. Progress updates automatically."
@@ -370,7 +396,7 @@ class SecurityScanController extends Controller
                 'total' => $repositories->count(),
                 'started' => $started,
                 'skipped' => $skipped,
-                'failed' => $failed,
+                'failed' => 0,
                 'message' => $message,
             ], 202);
         } finally {

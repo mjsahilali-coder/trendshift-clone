@@ -79,6 +79,8 @@ async function requestWithWake(
 ): Promise<Response> {
   const canWaitForWake = wakeEndpoint() !== null;
   const startedAt = Date.now();
+  const method = (init.method ?? "GET").toUpperCase();
+  const isSafeMethod = method === "GET" || method === "HEAD";
 
   for (;;) {
     if (init.signal?.aborted) {
@@ -111,7 +113,10 @@ async function requestWithWake(
       return response;
     }
 
-    if (canWaitForWake && Date.now() - startedAt < WAKE_RETRY_WINDOW_MS) {
+    // A network failure on an unsafe method might already have reached the
+    // server, so only 503 responses (request never processed) are retried there.
+    const canRetry = response !== null || isSafeMethod;
+    if (canRetry && canWaitForWake && Date.now() - startedAt < WAKE_RETRY_WINDOW_MS) {
       triggerWake();
       await new Promise((resolve) => setTimeout(resolve, WAKE_RETRY_DELAY_MS));
       continue;
