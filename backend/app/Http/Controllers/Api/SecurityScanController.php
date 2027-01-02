@@ -52,6 +52,8 @@ class SecurityScanController extends Controller
 
     public function overview(): JsonResponse
     {
+        $this->sweepStaleRunningScans();
+
         $repositories = Repository::query()
             ->orderByDesc('stars')
             ->orderBy('full_name')
@@ -303,6 +305,8 @@ class SecurityScanController extends Controller
         }
 
         try {
+            $this->sweepStaleRunningScans();
+
             $requester = $this->optionalUser($request);
             $repositories = Repository::query()
                 ->orderByDesc('stars')
@@ -412,6 +416,7 @@ class SecurityScanController extends Controller
         }
 
         $lockKey = 'security-scan:create:'.sha1($repository['id']);
+        $this->sweepStaleRunningScans();
         if (! Cache::add($lockKey, 1, 10)) {
             $active = $this->activeScan($repository['id']);
             if ($active !== null) {
@@ -498,6 +503,24 @@ class SecurityScanController extends Controller
             ->whereIn('status', [SecurityScan::STATUS_QUEUED, SecurityScan::STATUS_RUNNING])
             ->orderByDesc('id')
             ->first();
+    }
+
+    private function sweepStaleRunningScans(): void
+    {
+        if (! Cache::add('security-scan:stale-running-sweep', 1, 60)) {
+            return;
+        }
+
+        // A running scan older than this cannot still be alive: the job timeout
+        // plus retry_after window is at most ~7 minutes.
+        SecurityScan::query()
+            ->where('status', SecurityScan::STATUS_RUNNING)
+            ->where('started_at', '<', now()->subMinutes(10))
+            ->update([
+                'status' => SecurityScan::STATUS_FAILED,
+                'completed_at' => now(),
+                'error_message' => 'Security scan was interrupted before it could finish. Please run the scan again.',
+            ]);
     }
 
     /**

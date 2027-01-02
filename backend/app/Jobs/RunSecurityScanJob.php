@@ -89,4 +89,21 @@ class RunSecurityScanJob implements ShouldQueue
             ]);
         }
     }
+
+    public function failed(?Throwable $exception): void
+    {
+        $scan = SecurityScan::find($this->scanId);
+        if (! $scan || in_array($scan->status, [SecurityScan::STATUS_COMPLETED, SecurityScan::STATUS_FAILED], true)) {
+            return;
+        }
+
+        $scan->update([
+            'status' => SecurityScan::STATUS_FAILED,
+            'completed_at' => now(),
+            'duration_ms' => $scan->started_at !== null
+                ? (int) round($scan->started_at->diffInMilliseconds(now()))
+                : null,
+            'error_message' => 'Security scan was interrupted before it could finish. Please run the scan again.',
+        ]);
+    }
 }
