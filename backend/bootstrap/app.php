@@ -30,10 +30,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
+            $headers = $exception->getHeaders();
+            $retryAfter = $headers['Retry-After'] ?? null;
+            $message = is_numeric($retryAfter)
+                ? "Too many requests. Please try again in {$retryAfter} seconds."
+                : 'Too many requests. Please wait a moment and try again.';
+
             return response()->json(
-                ['error' => 'Too many requests. Please wait a moment and try again.'],
+                ['error' => $message],
                 429,
-                $exception->getHeaders(),
+                $headers,
             );
         });
     })->create();

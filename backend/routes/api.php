@@ -20,7 +20,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
 
-Route::middleware('throttle:60,1')->group(function () {
+// Every throttle group needs its own prefix: Laravel keys the legacy throttle
+// middleware on domain + IP only, so groups without a prefix share one counter.
+Route::middleware('throttle:180,1,reads')->group(function () {
     Route::get('/trending', [TrendingController::class, 'index']);
 
     Route::get('/topics', [TopicController::class, 'index']);
@@ -50,22 +52,22 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::post('/assistant', [AssistantController::class, 'chat']);
 });
 
-Route::middleware('throttle:8,10')->group(function () {
+Route::middleware('throttle:20,10,security-scan')->group(function () {
     Route::post('/repositories/{id}/security-scan', [SecurityScanController::class, 'store']);
 });
 
-Route::middleware('throttle:4,10')->group(function () {
+Route::middleware('throttle:6,10,security-scan-all')->group(function () {
     Route::post('/security-scans/scan-all', [SecurityScanController::class, 'scanAll']);
 });
 
-Route::middleware('throttle:10,1')->group(function () {
+Route::middleware('throttle:10,1,auth')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/auth/google', [AuthController::class, 'google']);
     Route::post('/submit', [SubmitController::class, 'store']);
 });
 
-Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:60,1,account'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::get('/signal/access', [SignalAccessController::class, 'status']);
